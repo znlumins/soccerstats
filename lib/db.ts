@@ -56,6 +56,31 @@ CREATE TABLE IF NOT EXISTS cards (
   warna TEXT NOT NULL,
   menit INTEGER
 );
+
+CREATE TABLE IF NOT EXISTS news (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  judul TEXT NOT NULL,
+  isi TEXT NOT NULL,
+  tanggal TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS gallery (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  judul TEXT NOT NULL DEFAULT '',
+  berkas TEXT NOT NULL,
+  tanggal TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS standings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tim TEXT NOT NULL,
+  jumlah_main INTEGER NOT NULL DEFAULT 0,
+  menang INTEGER NOT NULL DEFAULT 0,
+  seri INTEGER NOT NULL DEFAULT 0,
+  kalah INTEGER NOT NULL DEFAULT 0,
+  gol_masuk INTEGER NOT NULL DEFAULT 0,
+  gol_bobol INTEGER NOT NULL DEFAULT 0
+);
 `;
 
 export function getDb(): DB {
@@ -93,9 +118,15 @@ const CONTOH_PEMAIN: [string, number, string, string, string][] = [
 ];
 
 function seed(db: DB) {
-  const jumlah = db.prepare("SELECT COUNT(*) AS c FROM players").get() as { c: number };
-  if (jumlah.c > 0) return;
+  const cek = (tabel: string) =>
+    (db.prepare(`SELECT COUNT(*) AS c FROM ${tabel}`).get() as { c: number }).c;
 
+  if (cek("players") === 0) seedInti(db);
+  if (cek("news") === 0) seedKabar(db);
+  if (cek("standings") === 0) seedKlasemen(db);
+}
+
+function seedInti(db: DB) {
   const jalankan = db.transaction(() => {
     db.prepare(
       "INSERT OR IGNORE INTO club (id, nama, pelatih, kota) VALUES (1, ?, ?, ?)",
@@ -152,7 +183,34 @@ function seed(db: DB) {
     const tambahKartu = db.prepare("INSERT INTO cards (event_id, player_id, warna, menit) VALUES (?, ?, ?, ?)");
     tambahKartu.run(tanding1, idPemain[3], "kuning", 41);
     tambahKartu.run(tanding1, idPemain[4], "kuning", 72);
+
   });
 
   jalankan();
+}
+
+function seedKabar(db: DB) {
+  const tambah = db.prepare("INSERT INTO news (judul, isi, tanggal) VALUES (?, ?, ?)");
+  tambah.run(
+    "Latihan tambahan Jumat sore",
+    "Latihan tambahan untuk semua pemain. Fokus pada umpan pendek dan penyelesaian akhir. Bawa botol minum sendiri.",
+    tanggalRelatif(-1),
+  );
+  tambah.run(
+    "Hasil laga: menang 2-1",
+    "Tim menang 2-1 lewat gol Rangga Aditya dan Reza Alfarizi. Dua kartu kuning perlu jadi catatan untuk disiplin.",
+    tanggalRelatif(-4),
+  );
+}
+
+function seedKlasemen(db: DB) {
+  const tambah = db.prepare(
+    "INSERT INTO standings (tim, jumlah_main, menang, seri, kalah, gol_masuk, gol_bobol) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  );
+  tambah.run("SSB Surya Muda", 1, 1, 0, 0, 2, 1);
+  tambah.run("SSB Pelita Jaya", 1, 0, 0, 1, 1, 2);
+  tambah.run("SSB Bina Taruna", 1, 1, 0, 0, 3, 0);
+  tambah.run("SSB Cimahpar", 1, 0, 1, 0, 1, 1);
+  tambah.run("SSB Tunas Bangsa", 1, 0, 1, 0, 1, 1);
+  tambah.run("SSB Gajah Mada", 1, 0, 0, 1, 0, 3);
 }

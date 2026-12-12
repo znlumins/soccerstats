@@ -73,6 +73,33 @@ export type RekapKehadiran = {
   total: number;
 };
 
+export type Kabar = { id: number; judul: string; isi: string; tanggal: string };
+
+export type Foto = { id: number; judul: string; berkas: string; tanggal: string };
+
+export type BarisKlasemen = {
+  id: number;
+  tim: string;
+  jumlah_main: number;
+  menang: number;
+  seri: number;
+  kalah: number;
+  gol_masuk: number;
+  gol_bobol: number;
+};
+
+export type StatistikPemain = {
+  id: number;
+  nama: string;
+  nomor: number;
+  posisi: Posisi;
+  gol: number;
+  kuning: number;
+  merah: number;
+  hadir: number;
+  tercatat: number;
+};
+
 export type RekapPemain = {
   id: number;
   nama: string;
@@ -215,6 +242,58 @@ export function getRekapKehadiran(): RekapKehadiran {
     )
     .get() as RekapKehadiran;
   return row;
+}
+
+export function getKabar(batas = 50): Kabar[] {
+  const db = getDb();
+  return db
+    .prepare("SELECT * FROM news ORDER BY tanggal DESC, id DESC LIMIT ?")
+    .all(batas) as Kabar[];
+}
+
+export function getGaleri(): Foto[] {
+  const db = getDb();
+  return db.prepare("SELECT * FROM gallery ORDER BY id DESC").all() as Foto[];
+}
+
+export function getKlasemen(): BarisKlasemen[] {
+  const db = getDb();
+  return db
+    .prepare(
+      `SELECT * FROM standings
+       ORDER BY (menang * 3 + seri) DESC, (gol_masuk - gol_bobol) DESC, gol_masuk DESC, tim ASC`,
+    )
+    .all() as BarisKlasemen[];
+}
+
+export function getSatuKlasemen(id: number): BarisKlasemen | undefined {
+  const db = getDb();
+  return db.prepare("SELECT * FROM standings WHERE id = ?").get(id) as BarisKlasemen | undefined;
+}
+
+export function getStatistikPemain(): StatistikPemain[] {
+  const db = getDb();
+  return db
+    .prepare(
+      `SELECT p.id, p.nama, p.nomor, p.posisi,
+        (SELECT COUNT(*) FROM goals g WHERE g.player_id = p.id) AS gol,
+        (SELECT COUNT(*) FROM cards c WHERE c.player_id = p.id AND c.warna = 'kuning') AS kuning,
+        (SELECT COUNT(*) FROM cards c WHERE c.player_id = p.id AND c.warna = 'merah') AS merah,
+        (SELECT COUNT(*) FROM attendance a WHERE a.player_id = p.id AND a.status = 'hadir') AS hadir,
+        (SELECT COUNT(*) FROM attendance a WHERE a.player_id = p.id) AS tercatat
+       FROM players p
+       ORDER BY gol DESC, nama ASC`,
+    )
+    .all() as StatistikPemain[];
+}
+
+export function simpanKlub(data: Klub): void {
+  const db = getDb();
+  db.prepare("UPDATE club SET nama = ?, pelatih = ?, kota = ? WHERE id = 1").run(
+    data.nama,
+    data.pelatih,
+    data.kota,
+  );
 }
 
 export function getRekapPerPemain(): RekapPemain[] {

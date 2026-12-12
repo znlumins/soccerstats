@@ -6,6 +6,7 @@ import {
   LABEL_JENIS,
   LABEL_POSISI,
   getGol,
+  getKabar,
   getKartu,
   getKlub,
   getPemain,
@@ -45,6 +46,7 @@ export default function Dasbor() {
   const terakhir = getPertandinganTerakhir();
   const golTerakhir = terakhir ? getGol(terakhir.id) : [];
   const kartuTerakhir = terakhir ? getKartu(terakhir.id) : [];
+  const kabar = getKabar(2);
 
   const persenHadir = persen(kehadiran.hadir, kehadiran.total);
   // getSesiRingkas() mengurutkan dari yang terbaru, jadi balik untuk grafik kiri-ke-kanan.
@@ -328,6 +330,27 @@ export default function Dasbor() {
               <IkonPlus /> Tambah pertandingan
             </Link>
           </div>
+        )}
+      </section>
+
+      <section className="card p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="panel-judul">Kabar terbaru</h3>
+          <Link href="/kabar" className="flex items-center gap-1 text-xs font-semibold text-brand-700">
+            Semua kabar <IkonPanah />
+          </Link>
+        </div>
+        {kabar.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">Belum ada kabar untuk tim.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line">
+            {kabar.map((k) => (
+              <li key={k.id} className="py-2.5 first:pt-0 last:pb-0">
+                <p className="text-sm font-medium">{k.judul}</p>
+                <p className="mt-0.5 text-[11px] text-muted">{formatTanggal(k.tanggal)}</p>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
