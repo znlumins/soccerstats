@@ -45,14 +45,14 @@ export default async function HalamanPertandingan({
         ))}
       </div>
 
-      <div className="card flex items-center justify-between gap-3 p-4">
+      <div className="card flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <div>
           <p className="text-xs text-muted">Selisih gol</p>
           <p className="angka mt-0.5 text-lg font-semibold">
             {rekap.selisih > 0 ? `+${rekap.selisih}` : rekap.selisih}
           </p>
         </div>
-        <p className="max-w-[60%] text-right text-xs text-muted">
+        <p className="text-xs text-muted sm:max-w-[60%] sm:text-right">
           Rekap {klub.nama} dari pertandingan yang skornya sudah diisi.
         </p>
       </div>
@@ -77,7 +77,7 @@ export default async function HalamanPertandingan({
                 <li key={laga.id}>
                   <Link href={`/pertandingan/${laga.id}`} className="baris-tabel hover:bg-shell">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">
+                      <p className="text-sm font-semibold leading-snug">
                         {klub.nama} vs {laga.lawan || "lawan"}
                       </p>
                       <p className="truncate text-xs text-muted">

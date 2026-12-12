@@ -40,7 +40,7 @@ export default async function HalamanPertandinganDetail({
       {galat ? <p className="pesan-galat">{galat}</p> : null}
 
       <section className="card p-4 md:p-5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <p className="text-xs text-muted">
             {formatTanggal(laga.tanggal)} · {formatJam(laga.jam)}
           </p>

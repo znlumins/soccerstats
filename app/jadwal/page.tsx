@@ -21,7 +21,7 @@ function BarisSesi({ sesi }: { sesi: SesiRingkas }) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{formatTanggal(sesi.tanggal)}</p>
-          <p className="truncate text-xs text-muted">
+          <p className="line-clamp-2 text-xs text-muted">
             {formatJam(sesi.jam)} · {sesi.lokasi}
             {sesi.jenis === "pertandingan" ? ` · lawan ${sesi.lawan || "belum ditentukan"}` : ""}
           </p>
@@ -84,7 +84,7 @@ export default async function HalamanJadwal({
           <Link
             key={item.key}
             href={item.key === "akan" ? "/jadwal" : "/jadwal?lihat=lewat"}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+            className={`flex min-h-9 items-center rounded-lg px-3 py-2 text-sm font-medium transition ${
               tab === item.key ? "bg-ink text-white" : "text-muted hover:text-ink"
             }`}
           >

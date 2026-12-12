@@ -95,7 +95,7 @@ export default async function HalamanIsiAbsensi({
                     <p className="min-w-0 flex-1 truncate text-sm font-medium">{p.nama}</p>
                     <span className="shrink-0 text-[11px] text-muted">{LABEL_POSISI[p.posisi]}</span>
                   </div>
-                  <div className="grid grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                     {DAFTAR_STATUS.map((status) => (
                       <label key={status} className="cursor-pointer">
                         <input
@@ -106,7 +106,7 @@ export default async function HalamanIsiAbsensi({
                           className="peer sr-only"
                         />
                         <span
-                          className={`block rounded-lg border border-line py-1.5 text-center text-[11px] font-semibold text-muted transition peer-checked:text-white ${WARNA_TERPILIH[status]}`}
+                          className={`flex min-h-11 items-center justify-center rounded-lg border border-line px-1 py-2 text-center text-xs font-semibold text-muted transition peer-checked:text-white ${WARNA_TERPILIH[status]}`}
                         >
                           {LABEL_STATUS[status]}
                         </span>
