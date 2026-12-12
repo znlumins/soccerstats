@@ -1,0 +1,111 @@
+import Link from "next/link";
+import { FormSesi } from "@/components/form-sesi";
+import { IkonPanah, IkonPlus } from "@/components/icons";
+import { LABEL_JENIS, getSesiRingkas, type SesiRingkas } from "@/lib/data";
+import { formatJam, formatTanggal, hariIni } from "@/lib/format";
+import { simpanSesi } from "./actions";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Jadwal — Klub Kita" };
+
+function BarisSesi({ sesi }: { sesi: SesiRingkas }) {
+  return (
+    <li>
+      <Link href={`/jadwal/${sesi.id}`} className="baris-tabel hover:bg-shell">
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+            sesi.jenis === "pertandingan" ? "bg-brand-50 text-brand-600" : "bg-sky-50 text-sky-600"
+          }`}
+        >
+          <span className="angka text-[11px] font-bold">{sesi.tanggal.slice(8, 10)}</span>
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{formatTanggal(sesi.tanggal)}</p>
+          <p className="truncate text-xs text-muted">
+            {formatJam(sesi.jam)} · {sesi.lokasi}
+            {sesi.jenis === "pertandingan" ? ` · lawan ${sesi.lawan || "belum ditentukan"}` : ""}
+          </p>
+        </div>
+        <span
+          className={`badge shrink-0 ${
+            sesi.jenis === "pertandingan"
+              ? "bg-brand-50 text-brand-700"
+              : "bg-sky-50 text-sky-700"
+          }`}
+        >
+          {LABEL_JENIS[sesi.jenis]}
+        </span>
+        <IkonPanah className="h-4 w-4 shrink-0 text-muted" />
+      </Link>
+    </li>
+  );
+}
+
+export default async function HalamanJadwal({
+  searchParams,
+}: {
+  searchParams: Promise<{ pesan?: string; galat?: string; lihat?: string }>;
+}) {
+  const { pesan, galat, lihat } = await searchParams;
+  const tab = lihat === "lewat" ? "lewat" : "akan";
+  const semua = getSesiRingkas();
+  const akanDatang = [...semua]
+    .filter((s) => s.tanggal >= hariIni())
+    .sort((a, b) => (a.tanggal + a.jam).localeCompare(b.tanggal + b.jam));
+  const sudahLewat = semua.filter((s) => s.tanggal < hariIni());
+  const daftar = tab === "lewat" ? sudahLewat : akanDatang;
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="judul-halaman">Jadwal</h2>
+        <p className="subjudul">
+          {akanDatang.length} sesi akan datang · {sudahLewat.length} sudah lewat.
+        </p>
+      </div>
+
+      {pesan ? <p className="pesan">{pesan}</p> : null}
+      {galat ? <p className="pesan-galat">{galat}</p> : null}
+
+      <details className="card p-4">
+        <summary className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-brand-700">
+          <IkonPlus /> Tambah latihan atau pertandingan
+        </summary>
+        <div className="mt-4">
+          <FormSesi action={simpanSesi} />
+        </div>
+      </details>
+
+      <div className="inline-flex rounded-xl border border-line bg-white p-1">
+        {[
+          { key: "akan", label: `Akan datang (${akanDatang.length})` },
+          { key: "lewat", label: `Sudah lewat (${sudahLewat.length})` },
+        ].map((item) => (
+          <Link
+            key={item.key}
+            href={item.key === "akan" ? "/jadwal" : "/jadwal?lihat=lewat"}
+            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+              tab === item.key ? "bg-ink text-white" : "text-muted hover:text-ink"
+            }`}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </div>
+
+      {daftar.length === 0 ? (
+        <p className="card p-4 text-sm text-muted">
+          {tab === "lewat" ? "Belum ada sesi yang lewat." : "Belum ada sesi yang akan datang."}
+        </p>
+      ) : (
+        <div className="card overflow-hidden">
+          <ul className="divide-y divide-line">
+            {daftar.map((s) => (
+              <BarisSesi key={s.id} sesi={s} />
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}

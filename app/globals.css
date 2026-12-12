@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-shell font-sans text-ink antialiased;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+  ::selection {
+    @apply bg-brand-100 text-brand-800;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-white shadow-panel;
+  }
+  .judul-halaman {
+    @apply text-xl font-semibold tracking-tight text-ink;
+  }
+  .subjudul {
+    @apply text-sm text-muted;
+  }
+  .panel-judul {
+    @apply text-sm font-semibold text-ink;
+  }
+  .label {
+    @apply mb-1 block text-xs font-medium text-muted;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base text-ink outline-none placeholder:text-muted/70 focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+  }
+  .btn {
+    @apply inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition active:bg-brand-700;
+  }
+  .btn-kecil {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink transition active:bg-shell;
+  }
+  .btn-bahaya {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-600 transition active:bg-red-50;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold;
+  }
+  .pesan {
+    @apply rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-800;
+  }
+  .pesan-galat {
+    @apply rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700;
+  }
+  .baris-tabel {
+    @apply flex items-center gap-3 px-4 py-3;
+  }
+  .angka {
+    @apply tabular-nums tracking-tight;
+  }
+}

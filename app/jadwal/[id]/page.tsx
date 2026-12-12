@@ -1,0 +1,85 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { FormSesi } from "@/components/form-sesi";
+import { HapusButton } from "@/components/hapus-button";
+import { IkonAbsensi, IkonBola, IkonKembali } from "@/components/icons";
+import { LABEL_JENIS, getAbsensi, getGol, getKartu, getSatuSesi } from "@/lib/data";
+import { formatJam, formatTanggal } from "@/lib/format";
+import { hapusSesi, simpanSesi } from "../actions";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Ubah jadwal — Klub Kita" };
+
+export default async function HalamanUbahSesi({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ pesan?: string; galat?: string }>;
+}) {
+  const { id } = await params;
+  const { pesan, galat } = await searchParams;
+  const sesiId = Number(id);
+  const sesi = Number.isFinite(sesiId) ? getSatuSesi(sesiId) : undefined;
+  if (!sesi) notFound();
+
+  const jumlahAbsen = Object.keys(getAbsensi(sesi.id)).length;
+  const jumlahGol = sesi.jenis === "pertandingan" ? getGol(sesi.id).length : 0;
+  const jumlahKartu = sesi.jenis === "pertandingan" ? getKartu(sesi.id).length : 0;
+
+  return (
+    <div className="space-y-4">
+      <Link href="/jadwal" className="inline-flex items-center gap-1 text-sm font-medium text-muted">
+        <IkonKembali /> Jadwal
+      </Link>
+
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="judul-halaman">{formatTanggal(sesi.tanggal)}</h2>
+          <p className="subjudul">
+            {formatJam(sesi.jam)} · {sesi.lokasi}
+          </p>
+        </div>
+        <span className="badge bg-shell text-muted">{LABEL_JENIS[sesi.jenis]}</span>
+      </div>
+
+      {pesan ? <p className="pesan">{pesan}</p> : null}
+      {galat ? <p className="pesan-galat">{galat}</p> : null}
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="card p-4">
+          <p className="text-xs text-muted">Absensi</p>
+          <p className="angka mt-1 text-xl font-semibold">{jumlahAbsen} pemain</p>
+          <p className="text-xs text-muted">sudah dicatat</p>
+          <Link href={`/absensi/${sesi.id}`} className="btn-kecil mt-3">
+            <IkonAbsensi className="h-4 w-4" /> Isi absensi
+          </Link>
+        </div>
+        {sesi.jenis === "pertandingan" ? (
+          <div className="card p-4">
+            <p className="text-xs text-muted">Pertandingan</p>
+            <p className="mt-1 text-sm font-semibold">
+              {jumlahGol} gol · {jumlahKartu} kartu
+            </p>
+            <p className="text-xs text-muted">Lawan: {sesi.lawan || "belum ditentukan"}</p>
+            <Link href={`/pertandingan/${sesi.id}`} className="btn-kecil mt-3">
+              <IkonBola className="h-4 w-4" /> Catat skor
+            </Link>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="card p-4">
+        <h3 className="panel-judul mb-3">Ubah jadwal</h3>
+        <FormSesi action={simpanSesi} sesi={sesi} />
+      </div>
+
+      <form action={hapusSesi} className="card space-y-2 border-red-100 p-4">
+        <input type="hidden" name="id" value={sesi.id} />
+        <p className="text-sm font-semibold">Hapus sesi</p>
+        <p className="text-xs text-muted">Absensi, gol, dan kartu pada sesi ini ikut terhapus.</p>
+        <HapusButton label="Hapus sesi" konfirmasi="Hapus sesi ini beserta absensinya?" />
+      </form>
+    </div>
+  );
+}
