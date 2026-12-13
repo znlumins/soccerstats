@@ -222,7 +222,7 @@ export default function Dasbor() {
                 <Link
                   key={s.id}
                   href={`/absensi/${s.id}`}
-                  className="flex items-center gap-3 rounded-xl px-1 py-1 hover:bg-shell"
+                  className="flex min-h-10 items-center gap-3 rounded-xl px-2 hover:bg-shell"
                 >
                   <span className="w-16 shrink-0 whitespace-nowrap text-xs text-muted">
                     {formatTanggal(s.tanggal).split(", ")[1].replace(/ \d{4}$/, "")}
@@ -352,7 +352,10 @@ export default function Dasbor() {
       <section className="card p-4">
         <div className="flex items-center justify-between gap-2">
           <h3 className="panel-judul">Kabar terbaru</h3>
-          <Link href="/kabar" className="flex items-center gap-1 text-xs font-semibold text-brand-700">
+          <Link
+            href="/kabar"
+            className="flex min-h-10 items-center gap-1 rounded-lg px-1 text-xs font-semibold text-brand-700"
+          >
             Semua kabar <IkonPanah />
           </Link>
         </div>
