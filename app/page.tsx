@@ -129,15 +129,15 @@ export default function Dasbor() {
         </StatCard>
       </div>
 
-      <div className="grid items-start gap-3 lg:grid-cols-5">
-        <section className="card border-ink bg-ink p-4 text-white lg:col-span-2">
+      <div className="grid gap-3 lg:grid-cols-5">
+        <section className="card flex h-full flex-col border-ink bg-ink p-4 text-white lg:col-span-2">
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50">
               Sesi berikutnya
             </h3>
             {sesiBerikutnya ? (
               <div className="flex items-center gap-1.5">
-                <span className="badge bg-brand-500/20 text-brand-200">
+                <span className="badge border border-brand-500/50 bg-brand-500/20 text-brand-100">
                   {sisaHari(sesiBerikutnya.tanggal)}
                 </span>
                 <span className="badge bg-white/10 text-white/70">
@@ -160,7 +160,7 @@ export default function Dasbor() {
                   Lawan: {sesiBerikutnya.lawan || "belum ditentukan"}
                 </p>
               ) : null}
-              <div className="mt-4 flex gap-2">
+              <div className="mt-auto flex gap-2 pt-6">
                 <Link href={`/absensi/${sesiBerikutnya.id}`} className="btn flex-1">
                   Isi absensi
                 </Link>
@@ -224,8 +224,8 @@ export default function Dasbor() {
                   href={`/absensi/${s.id}`}
                   className="flex items-center gap-3 rounded-xl px-1 py-1 hover:bg-shell"
                 >
-                  <span className="w-16 shrink-0 text-xs text-muted">
-                    {formatTanggal(s.tanggal).split(", ")[1]}
+                  <span className="w-16 shrink-0 whitespace-nowrap text-xs text-muted">
+                    {formatTanggal(s.tanggal).split(", ")[1].replace(/ \d{4}$/, "")}
                   </span>
                   <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
                     <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${p}%` }} />
