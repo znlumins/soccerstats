@@ -20,21 +20,23 @@ function BarisSesi({ sesi }: { sesi: SesiRingkas }) {
           <span className="angka text-[11px] font-bold">{sesi.tanggal.slice(8, 10)}</span>
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{formatTanggal(sesi.tanggal)}</p>
-          <p className="line-clamp-2 text-xs text-muted">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="text-sm font-semibold">{formatTanggal(sesi.tanggal)}</p>
+            <span
+              className={`badge shrink-0 ${
+                sesi.jenis === "pertandingan"
+                  ? "bg-brand-50 text-brand-700"
+                  : "bg-sky-50 text-sky-700"
+              }`}
+            >
+              {LABEL_JENIS[sesi.jenis]}
+            </span>
+          </div>
+          <p className="mt-0.5 line-clamp-2 text-xs text-muted">
             {formatJam(sesi.jam)} · {sesi.lokasi}
             {sesi.jenis === "pertandingan" ? ` · lawan ${sesi.lawan || "belum ditentukan"}` : ""}
           </p>
         </div>
-        <span
-          className={`badge shrink-0 ${
-            sesi.jenis === "pertandingan"
-              ? "bg-brand-50 text-brand-700"
-              : "bg-sky-50 text-sky-700"
-          }`}
-        >
-          {LABEL_JENIS[sesi.jenis]}
-        </span>
         <IkonPanah className="h-4 w-4 shrink-0 text-muted" />
       </Link>
     </li>
@@ -68,7 +70,7 @@ export default async function HalamanJadwal({
       {galat ? <p className="pesan-galat">{galat}</p> : null}
 
       <details className="card p-4">
-        <summary className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-brand-700">
+        <summary className="buka">
           <IkonPlus /> Tambah latihan atau pertandingan
         </summary>
         <div className="mt-4">
@@ -84,7 +86,7 @@ export default async function HalamanJadwal({
           <Link
             key={item.key}
             href={item.key === "akan" ? "/jadwal" : "/jadwal?lihat=lewat"}
-            className={`flex min-h-9 items-center rounded-lg px-3 py-2 text-sm font-medium transition ${
+            className={`flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-medium transition ${
               tab === item.key ? "bg-ink text-white" : "text-muted hover:text-ink"
             }`}
           >

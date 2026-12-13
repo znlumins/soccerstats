@@ -39,7 +39,7 @@ export default async function HalamanSkuad({
       {galat ? <p className="pesan-galat">{galat}</p> : null}
 
       <details className="card p-4">
-        <summary className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-brand-700">
+        <summary className="buka">
           <IkonPlus /> Tambah pemain
         </summary>
         <div className="mt-4">
@@ -66,10 +66,12 @@ export default async function HalamanSkuad({
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{p.nama}</p>
-                      <p className="truncate text-xs text-muted">
+                      <p className="text-xs text-muted">
                         {usia !== null ? `${usia} tahun` : "Umur belum diisi"}
-                        {p.telepon ? ` · ${p.telepon}` : ""}
                       </p>
+                      {p.telepon ? (
+                        <p className="angka truncate text-xs text-muted">{p.telepon}</p>
+                      ) : null}
                     </div>
                     <span className={`badge shrink-0 ${WARNA_LENCANA[p.posisi]}`}>
                       {LABEL_POSISI[p.posisi]}

@@ -100,7 +100,10 @@ export default function HalamanStatistik() {
         <section className="card overflow-hidden">
           <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
             <p className="text-xs font-medium text-muted">Kehadiran per pemain</p>
-            <Link href="/absensi?lihat=pemain" className="flex items-center gap-1 text-xs font-semibold text-brand-700">
+            <Link
+              href="/absensi?lihat=pemain"
+              className="flex items-center gap-1 py-2.5 -my-2.5 text-xs font-semibold text-brand-700"
+            >
               Detail <IkonPanah className="h-3.5 w-3.5" />
             </Link>
           </div>

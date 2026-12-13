@@ -70,7 +70,7 @@ export default async function HalamanAbsensi({
           <Link
             key={item.key}
             href={item.href}
-            className={`flex min-h-9 items-center rounded-lg px-3 py-2 text-sm font-medium transition ${
+            className={`flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-medium transition ${
               tab === item.key ? "bg-ink text-white" : "text-muted hover:text-ink"
             }`}
           >

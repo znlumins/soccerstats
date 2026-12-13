@@ -80,31 +80,29 @@ export default async function HalamanPertandingan({
                       <p className="text-sm font-semibold leading-snug">
                         {klub.nama} vs {laga.lawan || "lawan"}
                       </p>
-                      <p className="truncate text-xs text-muted">
+                      <p className="mt-0.5 text-xs text-muted">
                         {formatTanggal(laga.tanggal)} · {formatJam(laga.jam)}
                       </p>
                       <p className="truncate text-[11px] text-muted">{laga.lokasi}</p>
-                    </div>
-                    {selesai ? (
-                      <div className="shrink-0 text-right">
-                        <p className="skor text-xl">
-                          {laga.skor_kita} – {laga.skor_lawan}
-                        </p>
-                        <span
-                          className={`badge ${
-                            menang
+                      <span
+                        className={`badge mt-1.5 ${
+                          selesai
+                            ? menang
                               ? "bg-emerald-50 text-emerald-700"
                               : seri
                                 ? "bg-amber-50 text-amber-700"
                                 : "bg-red-50 text-red-600"
-                          }`}
-                        >
-                          {menang ? "Menang" : seri ? "Seri" : "Kalah"}
-                        </span>
-                      </div>
-                    ) : (
-                      <span className="badge shrink-0 bg-shell text-muted">Belum ada skor</span>
-                    )}
+                            : "bg-shell text-muted"
+                        }`}
+                      >
+                        {selesai ? (menang ? "Menang" : seri ? "Seri" : "Kalah") : "Belum ada skor"}
+                      </span>
+                    </div>
+                    {selesai ? (
+                      <p className="skor shrink-0 text-xl">
+                        {laga.skor_kita} – {laga.skor_lawan}
+                      </p>
+                    ) : null}
                     <IkonPanah className="h-4 w-4 shrink-0 text-muted" />
                   </Link>
                 </li>

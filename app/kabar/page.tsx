@@ -26,7 +26,7 @@ export default async function HalamanKabar({
       {galat ? <p className="pesan-galat">{galat}</p> : null}
 
       <details className="card p-4">
-        <summary className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-brand-700">
+        <summary className="buka">
           <IkonPlus /> Tulis kabar baru
         </summary>
         <form action={tambahKabar} className="mt-4 space-y-3">

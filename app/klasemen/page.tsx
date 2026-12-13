@@ -51,7 +51,7 @@ export default async function HalamanKlasemen({
       {galat ? <p className="pesan-galat">{galat}</p> : null}
 
       <details className="card p-4" open={Boolean(galat)}>
-        <summary className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-brand-700">
+        <summary className="buka">
           <IkonPlus /> Tambah tim ke klasemen
         </summary>
         <form action={simpanBaris} className="mt-4 space-y-3">
@@ -126,15 +126,20 @@ export default async function HalamanKlasemen({
                   <tr key={b.id} className={kita ? "bg-brand-50/60" : undefined}>
                     <td className="angka py-3 pl-4 align-top text-xs text-muted">{i + 1}</td>
                     <td className="min-w-0 py-3 pr-2">
-                      <Link href={`/klasemen/${b.id}`} className="flex items-center gap-1">
-                        <span className={`truncate text-sm ${kita ? "font-bold" : "font-medium"}`}>
-                          {b.tim}
+                      <Link
+                        href={`/klasemen/${b.id}`}
+                        className="flex items-start gap-1 py-1 -my-1"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className={`block truncate text-sm ${kita ? "font-bold" : "font-medium"}`}>
+                            {b.tim}
+                          </span>
+                          <span className="angka mt-0.5 block text-[11px] text-muted sm:hidden">
+                            W {b.menang} · D {b.seri} · L {b.kalah}
+                          </span>
                         </span>
-                        <IkonPanah className="h-3.5 w-3.5 shrink-0 text-muted" />
+                        <IkonPanah className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" />
                       </Link>
-                      <p className="angka mt-0.5 text-[11px] text-muted sm:hidden">
-                        W {b.menang} · D {b.seri} · L {b.kalah}
-                      </p>
                     </td>
                     <td className="angka py-3 text-center text-sm">{b.jumlah_main}</td>
                     <td className="hidden py-3 text-center text-sm sm:table-cell">{b.menang}</td>
