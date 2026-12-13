@@ -79,8 +79,12 @@ export default function Dasbor() {
             <p className="text-xs text-muted">Belum ada sesi tercatat.</p>
           ) : (
             <div className="flex items-end gap-2">
-              {sesiTercatat.slice(-5).map((s) => {
+              {sesiTercatat.slice(-5).map((s, i, daftar) => {
                 const p = persen(s.hadir, s.tercatat);
+                const terbaru = i === daftar.length - 1;
+                const kelasTeks = terbaru
+                  ? "font-medium text-ink"
+                  : "text-muted group-hover:text-ink";
                 return (
                   <Link
                     key={s.id}
@@ -88,16 +92,20 @@ export default function Dasbor() {
                     title={`${formatTanggal(s.tanggal)}: ${s.hadir}/${s.tercatat} hadir (${p}%)`}
                     className="group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg py-1 transition hover:bg-shell/70"
                   >
-                    <span className="angka whitespace-nowrap text-[10px] leading-none text-muted transition group-hover:text-ink">
+                    <span
+                      className={`angka whitespace-nowrap text-[10px] leading-none transition ${kelasTeks}`}
+                    >
                       {p}%
                     </span>
-                    <span className="flex h-10 w-6 items-end rounded bg-shell">
+                    <span className="flex h-10 w-3.5 items-end rounded-full bg-shell">
                       <span
-                        className="w-full rounded bg-brand-500 transition group-hover:bg-brand-600"
+                        className="w-full rounded-full bg-brand-500 transition group-hover:bg-brand-600"
                         style={{ height: `${p}%` }}
                       />
                     </span>
-                    <span className="angka whitespace-nowrap text-[10px] leading-none text-muted transition group-hover:text-ink">
+                    <span
+                      className={`angka whitespace-nowrap text-[10px] leading-none transition ${kelasTeks}`}
+                    >
                       {s.tanggal.slice(8, 10)}/{s.tanggal.slice(5, 7)}
                     </span>
                   </Link>
