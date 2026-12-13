@@ -3,6 +3,7 @@ import { FormSesi } from "@/components/form-sesi";
 import { IkonPanah, IkonPlus } from "@/components/icons";
 import { LABEL_JENIS, getSesiRingkas, type SesiRingkas } from "@/lib/data";
 import { formatJam, formatTanggal, hariIni } from "@/lib/format";
+import { PesanBanner } from "@/components/pesan-banner";
 import { simpanSesi } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -66,8 +67,7 @@ export default async function HalamanJadwal({
         </p>
       </div>
 
-      {pesan ? <p className="pesan">{pesan}</p> : null}
-      {galat ? <p className="pesan-galat">{galat}</p> : null}
+      <PesanBanner pesan={pesan} galat={galat} />
 
       <details className="card p-4">
         <summary className="buka">

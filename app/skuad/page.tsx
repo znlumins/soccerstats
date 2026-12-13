@@ -3,6 +3,7 @@ import { FormPemain } from "@/components/form-pemain";
 import { IkonPanah, IkonPlus } from "@/components/icons";
 import { LABEL_POSISI, getPemain, type Posisi } from "@/lib/data";
 import { umur } from "@/lib/format";
+import { PesanBanner } from "@/components/pesan-banner";
 import { simpanPemain } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -35,8 +36,7 @@ export default async function HalamanSkuad({
         </Link>
       </div>
 
-      {pesan ? <p className="pesan">{pesan}</p> : null}
-      {galat ? <p className="pesan-galat">{galat}</p> : null}
+      <PesanBanner pesan={pesan} galat={galat} />
 
       <details className="card p-4">
         <summary className="buka">

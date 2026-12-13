@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { HapusButton } from "@/components/hapus-button";
 import { IkonKembali } from "@/components/icons";
 import { getSatuKlasemen } from "@/lib/data";
+import { PesanBanner } from "@/components/pesan-banner";
 import { hapusBaris, simpanBaris } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -55,8 +56,7 @@ export default async function HalamanUbahKlasemen({
         </p>
       </div>
 
-      {pesan ? <p className="pesan">{pesan}</p> : null}
-      {galat ? <p className="pesan-galat">{galat}</p> : null}
+      <PesanBanner pesan={pesan} galat={galat} />
 
       <form action={simpanBaris} className="card space-y-3 p-4">
         <input type="hidden" name="id" value={baris.id} />

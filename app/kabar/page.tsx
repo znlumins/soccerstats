@@ -2,6 +2,7 @@ import { HapusButton } from "@/components/hapus-button";
 import { IkonPlus } from "@/components/icons";
 import { getKabar } from "@/lib/data";
 import { formatTanggal, hariIni } from "@/lib/format";
+import { PesanBanner } from "@/components/pesan-banner";
 import { hapusKabar, tambahKabar } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -22,8 +23,7 @@ export default async function HalamanKabar({
         <p className="subjudul">Pengumuman singkat untuk pemain dan orang tua.</p>
       </div>
 
-      {pesan ? <p className="pesan">{pesan}</p> : null}
-      {galat ? <p className="pesan-galat">{galat}</p> : null}
+      <PesanBanner pesan={pesan} galat={galat} />
 
       <details className="card p-4">
         <summary className="buka">

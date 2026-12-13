@@ -2,6 +2,7 @@ import { HapusButton } from "@/components/hapus-button";
 import { IkonPlus } from "@/components/icons";
 import { getGaleri } from "@/lib/data";
 import { formatTanggal } from "@/lib/format";
+import { PesanBanner } from "@/components/pesan-banner";
 import { hapusFoto, unggahFoto } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -22,8 +23,7 @@ export default async function HalamanGaleri({
         <p className="subjudul">{foto.length} foto latihan dan pertandingan.</p>
       </div>
 
-      {pesan ? <p className="pesan">{pesan}</p> : null}
-      {galat ? <p className="pesan-galat">{galat}</p> : null}
+      <PesanBanner pesan={pesan} galat={galat} />
 
       <details className="card p-4">
         <summary className="buka">

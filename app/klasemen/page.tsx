@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { IkonPanah, IkonPlus } from "@/components/icons";
 import { getKlub, getKlasemen } from "@/lib/data";
+import { PesanBanner } from "@/components/pesan-banner";
 import { simpanBaris } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -47,8 +48,7 @@ export default async function HalamanKlasemen({
         <p className="subjudul">Poin: menang 3, seri 1.</p>
       </div>
 
-      {pesan ? <p className="pesan">{pesan}</p> : null}
-      {galat ? <p className="pesan-galat">{galat}</p> : null}
+      <PesanBanner pesan={pesan} galat={galat} />
 
       <details className="card p-4" open={Boolean(galat)}>
         <summary className="buka">

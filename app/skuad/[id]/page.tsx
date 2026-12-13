@@ -5,6 +5,7 @@ import { HapusButton } from "@/components/hapus-button";
 import { IkonKembali, IkonTelepon } from "@/components/icons";
 import { LABEL_POSISI, getRekapPerPemain, getSatuPemain } from "@/lib/data";
 import { formatTanggalPendek, umur } from "@/lib/format";
+import { PesanBanner } from "@/components/pesan-banner";
 import { hapusPemain, simpanPemain } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -46,8 +47,7 @@ export default async function HalamanUbahPemain({
         </span>
       </div>
 
-      {pesan ? <p className="pesan">{pesan}</p> : null}
-      {galat ? <p className="pesan-galat">{galat}</p> : null}
+      <PesanBanner pesan={pesan} galat={galat} />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="card p-4">

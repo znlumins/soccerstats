@@ -5,6 +5,7 @@ import {
   getPemain,
   getSesiRingkas,
 } from "@/lib/data";
+import { PesanBanner } from "@/components/pesan-banner";
 import { simpanInfoKlub } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -31,8 +32,7 @@ export default async function HalamanInfo({
         <p className="subjudul">Nama klub, pelatih, dan kota.</p>
       </div>
 
-      {pesan ? <p className="pesan">{pesan}</p> : null}
-      {galat ? <p className="pesan-galat">{galat}</p> : null}
+      <PesanBanner pesan={pesan} galat={galat} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[

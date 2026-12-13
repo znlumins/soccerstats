@@ -11,6 +11,7 @@ import {
   getSatuSesi,
   type StatusHadir,
 } from "@/lib/data";
+import { PesanBanner } from "@/components/pesan-banner";
 import { formatJam, formatTanggal } from "@/lib/format";
 import { simpanAbsensi } from "../actions";
 
@@ -61,8 +62,7 @@ export default async function HalamanIsiAbsensi({
         <span className="badge bg-shell text-muted">{LABEL_JENIS[sesi.jenis]}</span>
       </div>
 
-      {pesan ? <p className="pesan">{pesan}</p> : null}
-      {galat ? <p className="pesan-galat">{galat}</p> : null}
+      <PesanBanner pesan={pesan} galat={galat} />
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {DAFTAR_STATUS.map((status) => (

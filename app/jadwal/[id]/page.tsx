@@ -5,6 +5,7 @@ import { HapusButton } from "@/components/hapus-button";
 import { IkonAbsensi, IkonBola, IkonKembali } from "@/components/icons";
 import { LABEL_JENIS, getAbsensi, getGol, getKartu, getSatuSesi } from "@/lib/data";
 import { formatJam, formatTanggal } from "@/lib/format";
+import { PesanBanner } from "@/components/pesan-banner";
 import { hapusSesi, simpanSesi } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -43,8 +44,7 @@ export default async function HalamanUbahSesi({
         <span className="badge bg-shell text-muted">{LABEL_JENIS[sesi.jenis]}</span>
       </div>
 
-      {pesan ? <p className="pesan">{pesan}</p> : null}
-      {galat ? <p className="pesan-galat">{galat}</p> : null}
+      <PesanBanner pesan={pesan} galat={galat} />
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="card p-4">

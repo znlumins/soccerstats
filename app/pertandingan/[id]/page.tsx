@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { HapusButton } from "@/components/hapus-button";
 import { IkonKembali, IkonPlus } from "@/components/icons";
 import { getGol, getKartu, getKlub, getPemain, getSatuSesi } from "@/lib/data";
+import { PesanBanner } from "@/components/pesan-banner";
 import { formatJam, formatTanggal } from "@/lib/format";
 import { hapusGol, hapusKartu, simpanSkor, tambahGol, tambahKartu } from "../actions";
 
@@ -36,8 +37,7 @@ export default async function HalamanPertandinganDetail({
         <IkonKembali /> Pertandingan
       </Link>
 
-      {pesan ? <p className="pesan">{pesan}</p> : null}
-      {galat ? <p className="pesan-galat">{galat}</p> : null}
+      <PesanBanner pesan={pesan} galat={galat} />
 
       <section className="card p-4 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">

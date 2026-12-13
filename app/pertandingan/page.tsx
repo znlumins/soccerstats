@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { IkonPanah, IkonPlus } from "@/components/icons";
 import { getKlub, getPertandingan, getRekapTanding } from "@/lib/data";
+import { PesanBanner } from "@/components/pesan-banner";
 import { formatJam, formatTanggal } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -28,8 +29,7 @@ export default async function HalamanPertandingan({
         </Link>
       </div>
 
-      {pesan ? <p className="pesan">{pesan}</p> : null}
-      {galat ? <p className="pesan-galat">{galat}</p> : null}
+      <PesanBanner pesan={pesan} galat={galat} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[

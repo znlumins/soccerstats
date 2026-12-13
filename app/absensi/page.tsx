@@ -6,6 +6,7 @@ import {
   getRekapPerPemain,
   getSesiRingkas,
 } from "@/lib/data";
+import { PesanBanner } from "@/components/pesan-banner";
 import { formatTanggal, hariIni, persen } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -35,8 +36,7 @@ export default async function HalamanAbsensi({
         </p>
       </div>
 
-      {pesan ? <p className="pesan">{pesan}</p> : null}
-      {galat ? <p className="pesan-galat">{galat}</p> : null}
+      <PesanBanner pesan={pesan} galat={galat} />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="card p-4 sm:col-span-2">
