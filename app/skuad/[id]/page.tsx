@@ -30,7 +30,7 @@ export default async function HalamanUbahPemain({
 
   return (
     <div className="space-y-4">
-      <Link href="/skuad" className="inline-flex items-center gap-1 text-sm font-medium text-muted">
+      <Link href="/skuad" className="tautan-kembali">
         <IkonKembali /> Skuad
       </Link>
 

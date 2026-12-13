@@ -46,7 +46,7 @@ export default async function HalamanIsiAbsensi({
 
   return (
     <div className="space-y-4">
-      <Link href="/absensi" className="inline-flex items-center gap-1 text-sm font-medium text-muted">
+      <Link href="/absensi" className="tautan-kembali">
         <IkonKembali /> Absensi
       </Link>
 

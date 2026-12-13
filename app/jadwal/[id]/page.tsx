@@ -29,7 +29,7 @@ export default async function HalamanUbahSesi({
 
   return (
     <div className="space-y-4">
-      <Link href="/jadwal" className="inline-flex items-center gap-1 text-sm font-medium text-muted">
+      <Link href="/jadwal" className="tautan-kembali">
         <IkonKembali /> Jadwal
       </Link>
 

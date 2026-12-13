@@ -32,7 +32,7 @@ export default async function HalamanPertandinganDetail({
 
   return (
     <div className="space-y-4">
-      <Link href="/pertandingan" className="inline-flex items-center gap-1 text-sm font-medium text-muted">
+      <Link href="/pertandingan" className="tautan-kembali">
         <IkonKembali /> Pertandingan
       </Link>
 
@@ -47,36 +47,39 @@ export default async function HalamanPertandinganDetail({
           <span className="badge bg-shell text-muted">{laga.lokasi}</span>
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-4">
-          <div className="min-w-0 flex-1">
+        <div className="mt-4 text-center">
+          {selesai ? (
+            <p className="skor text-3xl">
+              {laga.skor_kita} – {laga.skor_lawan}
+            </p>
+          ) : (
+            <p className="text-sm font-medium text-muted">vs</p>
+          )}
+          {selesai ? (
+            <span
+              className={`badge mt-1 ${
+                menang
+                  ? "bg-emerald-50 text-emerald-700"
+                  : seri
+                    ? "bg-amber-50 text-amber-700"
+                    : "bg-red-50 text-red-600"
+              }`}
+            >
+              {menang ? "Menang" : seri ? "Seri" : "Kalah"}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="min-w-0">
             <p className="text-xs text-muted">Tuan rumah</p>
-            <p className="truncate text-sm font-semibold">{klub.nama}</p>
+            <p className="text-sm font-semibold leading-snug">{klub.nama}</p>
           </div>
-          <div className="shrink-0 text-center">
-            {selesai ? (
-              <p className="skor text-3xl">
-                {laga.skor_kita} – {laga.skor_lawan}
-              </p>
-            ) : (
-              <p className="text-sm font-medium text-muted">vs</p>
-            )}
-            {selesai ? (
-              <span
-                className={`badge mt-1 ${
-                  menang
-                    ? "bg-emerald-50 text-emerald-700"
-                    : seri
-                      ? "bg-amber-50 text-amber-700"
-                      : "bg-red-50 text-red-600"
-                }`}
-              >
-                {menang ? "Menang" : seri ? "Seri" : "Kalah"}
-              </span>
-            ) : null}
-          </div>
-          <div className="min-w-0 flex-1 text-right">
+          <div className="min-w-0 text-right">
             <p className="text-xs text-muted">Lawan</p>
-            <p className="truncate text-sm font-semibold">{laga.lawan || "belum ditentukan"}</p>
+            <p className="text-sm font-semibold leading-snug">
+              {laga.lawan || "belum ditentukan"}
+            </p>
           </div>
         </div>
 

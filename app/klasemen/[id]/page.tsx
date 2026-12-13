@@ -44,7 +44,7 @@ export default async function HalamanUbahKlasemen({
 
   return (
     <div className="space-y-4">
-      <Link href="/klasemen" className="inline-flex items-center gap-1 text-sm font-medium text-muted">
+      <Link href="/klasemen" className="tautan-kembali">
         <IkonKembali /> Klasemen
       </Link>
 
