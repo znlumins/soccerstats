@@ -112,9 +112,6 @@ export function Nav({
     pathname === "/lainnya" ||
     MENU_LAIN.some((href) => href !== "/lainnya" && pathname.startsWith(href));
 
-  const petunjuk = "Ctrl+B";
-  const labelTombol = ringkas ? `Perbesar sidebar (${petunjuk})` : `Perkecil sidebar (${petunjuk})`;
-
   return (
     <>
       <aside
@@ -122,27 +119,51 @@ export function Nav({
           mounted ? "transition-[width] duration-200" : ""
         } ${ringkas ? "w-[68px]" : "w-56"}`}
       >
-        {/* Bagian atas: logo dan info klub, selalu diam. */}
+        {/* Bagian atas: logo, tombol kecil/besar, dan info klub. */}
         <div className="shrink-0">
-          <Link
-            href="/"
-            className={`flex text-brand-700 ${ringkas ? "justify-center px-0" : "px-1 py-1"}`}
-          >
-            {ringkas ? (
-              <LogoIkon className="h-8 w-8" />
-            ) : (
-              <Logo className="h-[22px] w-auto" />
-            )}
-          </Link>
-          {!ringkas && (
-            <div className="mb-5 mt-2 px-1">
-              <p className="truncate text-xs font-semibold text-ink" title={namaKlub}>
-                {namaKlub}
-              </p>
-              <p className="truncate text-[10px] leading-snug text-muted">
-                {pelatih} · {tanggal}
-              </p>
+          {ringkas ? (
+            <div className="flex flex-col items-center gap-2">
+              <Link href="/" className="flex text-brand-700">
+                <LogoIkon className="h-8 w-8" />
+              </Link>
+              <button
+                type="button"
+                onClick={ubahRingkas}
+                aria-label="Perbesar sidebar (Ctrl+B)"
+                aria-expanded={false}
+                title="Perbesar sidebar (Ctrl+B)"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-shell hover:text-ink"
+              >
+                <IkonSidebar className="h-[18px] w-[18px] shrink-0 rotate-180 transition-transform duration-200" />
+              </button>
+              <div className="w-full border-t border-line" />
             </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-2 px-1">
+                <Link href="/" className="flex min-w-0 text-brand-700">
+                  <Logo className="h-[18px] w-auto" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={ubahRingkas}
+                  aria-label="Perkecil sidebar (Ctrl+B)"
+                  aria-expanded
+                  title="Perkecil sidebar (Ctrl+B)"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-shell hover:text-ink"
+                >
+                  <IkonSidebar className="h-[18px] w-[18px] shrink-0 transition-transform duration-200" />
+                </button>
+              </div>
+              <div className="mb-5 mt-2 px-1">
+                <p className="truncate text-xs font-semibold text-ink" title={namaKlub}>
+                  {namaKlub}
+                </p>
+                <p className="truncate text-[10px] leading-snug text-muted">
+                  {pelatih} · {tanggal}
+                </p>
+              </div>
+            </>
           )}
         </div>
 
@@ -191,24 +212,6 @@ export function Nav({
           ))}
         </div>
 
-        {/* Bagian bawah: tombol besar/kecil, selalu terlihat. */}
-        <div className={`shrink-0 border-t border-line pt-3 ${ringkas ? "" : "px-0.5"}`}>
-          <button
-            type="button"
-            onClick={ubahRingkas}
-            aria-label={labelTombol}
-            aria-expanded={!ringkas}
-            title={labelTombol}
-            className={`flex h-10 w-full items-center rounded-xl text-sm font-medium text-ink/75 transition hover:bg-shell hover:text-ink ${
-              ringkas ? "justify-center px-0" : "gap-2 px-3"
-            }`}
-          >
-            <IkonSidebar
-              className={`h-[18px] w-[18px] shrink-0 transition-transform duration-200 ${ringkas ? "rotate-180" : ""}`}
-            />
-            {!ringkas && <span>Perkecil</span>}
-          </button>
-        </div>
       </aside>
 
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
