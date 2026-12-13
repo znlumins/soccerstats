@@ -5,6 +5,14 @@ function bagianTanggal(iso: string) {
   const [tahun, bulan, tanggal] = iso.split("-").map(Number);
   if (!tahun || !bulan || !tanggal) return null;
   if (bulan < 1 || bulan > 12 || tanggal < 1 || tanggal > 31) return null;
+  const cek = new Date(Date.UTC(tahun, bulan - 1, tanggal));
+  if (
+    cek.getUTCFullYear() !== tahun ||
+    cek.getUTCMonth() !== bulan - 1 ||
+    cek.getUTCDate() !== tanggal
+  ) {
+    return null;
+  }
   return { tahun, bulan, tanggal };
 }
 
