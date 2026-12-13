@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { DAFTAR_POSISI } from "@/lib/data";
+import { tanggalValid } from "@/lib/format";
 
 function teks(nilai: FormDataEntryValue | null): string {
   return String(nilai ?? "").trim();
@@ -31,6 +32,10 @@ export async function simpanPemain(formData: FormData) {
   }
   if (!DAFTAR_POSISI.includes(posisi as never)) {
     kembali("galat", "Posisi tidak dikenal");
+  }
+  // Tanggal lahir boleh kosong, tapi kalau diisi harus tanggal yang ada.
+  if (tanggalLahir && !tanggalValid(tanggalLahir)) {
+    kembali("galat", "Tanggal lahir tidak valid");
   }
 
   const db = getDb();

@@ -44,6 +44,11 @@ export function persen(bagian: number, total: number): number {
   return total > 0 ? Math.round((bagian / total) * 100) : 0;
 }
 
+/** Benar bila ISO berformat YYYY-MM-DD dan tanggalnya ada di kalender. */
+export function tanggalValid(iso: string): boolean {
+  return bagianTanggal(iso) !== null;
+}
+
 /** Contoh: "Senin, 14 Des 2026" */
 export function formatTanggal(iso: string): string {
   const b = bagianTanggal(iso);

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
+import { tanggalValid } from "@/lib/format";
 
 function teks(nilai: FormDataEntryValue | null): string {
   return String(nilai ?? "").trim();
@@ -18,6 +19,10 @@ export async function simpanSesi(formData: FormData) {
 
   if (!tanggal || !jam || !lokasi) {
     const query = "galat=Tanggal%2C+jam%2C+dan+lokasi+harus+diisi";
+    redirect(id > 0 ? `/jadwal/${id}?${query}` : `/jadwal?${query}`);
+  }
+  if (!tanggalValid(tanggal)) {
+    const query = "galat=Tanggal+tidak+valid";
     redirect(id > 0 ? `/jadwal/${id}?${query}` : `/jadwal?${query}`);
   }
 

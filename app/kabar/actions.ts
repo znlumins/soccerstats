@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
-import { hariIni } from "@/lib/format";
+import { hariIni, tanggalValid } from "@/lib/format";
 
 function teks(nilai: FormDataEntryValue | null): string {
   return String(nilai ?? "").trim();
@@ -16,6 +16,9 @@ export async function tambahKabar(formData: FormData) {
 
   if (!judul || !isi) {
     redirect("/kabar?galat=Judul+dan+isi+harus+diisi");
+  }
+  if (!tanggalValid(tanggal)) {
+    redirect("/kabar?galat=Tanggal+tidak+valid");
   }
 
   const db = getDb();
