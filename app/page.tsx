@@ -182,19 +182,21 @@ export default function Dasbor() {
                   Lawan: {sesiBerikutnya.lawan || "belum ditentukan"}
                 </p>
               ) : null}
-              <div className="mt-3">
-                <TombolBagikanWa teks={teksSesi(sesiBerikutnya, klub)} nada="gelap" />
-              </div>
-              <div className="mt-auto flex gap-2 pt-6">
-                <Link href={`/absensi/${sesiBerikutnya.id}`} className="btn flex-1">
-                  Isi absensi
-                </Link>
-                <Link
-                  href={`/jadwal/${sesiBerikutnya.id}`}
-                  className="btn-kecil border-white/20 bg-white/10 text-white active:bg-white/20"
-                >
-                  Ubah
-                </Link>
+              <div className="mt-auto space-y-3 pt-6">
+                <div className="flex gap-2">
+                  <Link href={`/absensi/${sesiBerikutnya.id}`} className="btn flex-1">
+                    Isi absensi
+                  </Link>
+                  <Link
+                    href={`/jadwal/${sesiBerikutnya.id}`}
+                    className="btn-kecil border-white/20 bg-white/10 text-white active:bg-white/20"
+                  >
+                    Ubah
+                  </Link>
+                </div>
+                <div className="border-t border-white/10 pt-2.5">
+                  <TombolBagikanWa teks={teksSesi(sesiBerikutnya, klub)} nada="gelap" />
+                </div>
               </div>
             </>
           ) : (

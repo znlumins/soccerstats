@@ -143,6 +143,31 @@ export function IkonSidebar({ className = "h-5 w-5" }: Props) {
   );
 }
 
+export function IkonSalin({ className = "h-4 w-4" }: Props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden>
+      <rect x="9" y="9" width="11" height="11" rx="2.5" />
+      <path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function IkonWhatsApp({ className = "h-4 w-4" }: Props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden>
+      <path
+        d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.6-4.5A8.4 8.4 0 1 1 20.5 11.6Z"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9 8.2h1.1l.8 1.9-.9.7a5.2 5.2 0 0 0 2.7 2.7l.7-.9 1.9.8v1.1c0 .8-.6 1.4-1.4 1.4a7.4 7.4 0 0 1-7.3-7.3c0-.8.6-1.4 1.4-1.4Z"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function IkonTelepon({ className = "h-4 w-4" }: Props) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden>
