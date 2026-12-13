@@ -299,11 +299,12 @@ export function getStatistikPemain(): StatistikPemain[] {
 
 export function simpanKlub(data: Klub): void {
   const db = getDb();
-  db.prepare("UPDATE club SET nama = ?, pelatih = ?, kota = ? WHERE id = 1").run(
-    data.nama,
-    data.pelatih,
-    data.kota,
-  );
+  // Upsert: database lama bisa belum punya baris club id=1.
+  db.prepare(
+    `INSERT INTO club (id, nama, pelatih, kota) VALUES (1, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET nama = excluded.nama,
+       pelatih = excluded.pelatih, kota = excluded.kota`,
+  ).run(data.nama, data.pelatih, data.kota);
 }
 
 export function getRekapPerPemain(): RekapPemain[] {

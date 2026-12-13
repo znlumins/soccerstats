@@ -107,6 +107,11 @@ export default function HalamanStatistik() {
               Detail <IkonPanah className="h-3.5 w-3.5" />
             </Link>
           </div>
+          {pemainHadir.length === 0 ? (
+            <p className="p-4 text-sm text-muted">
+              Belum ada pemain di skuad. Tambahkan pemain lebih dulu.
+            </p>
+          ) : (
           <ul className="divide-y divide-line">
             {pemainHadir.map((p) => (
               <li key={p.id} className="baris-tabel">
@@ -128,6 +133,7 @@ export default function HalamanStatistik() {
               </li>
             ))}
           </ul>
+          )}
         </section>
       </div>
     </div>

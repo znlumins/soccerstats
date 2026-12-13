@@ -36,9 +36,16 @@ export async function simpanPemain(formData: FormData) {
   const db = getDb();
   let idTersimpan = id;
   if (id > 0) {
-    db.prepare(
-      "UPDATE players SET nama = ?, nomor = ?, posisi = ?, tanggal_lahir = ?, telepon = ? WHERE id = ?",
-    ).run(nama, nomor, posisi, tanggalLahir, telepon, id);
+    const hasil = db
+      .prepare(
+        "UPDATE players SET nama = ?, nomor = ?, posisi = ?, tanggal_lahir = ?, telepon = ? WHERE id = ?",
+      )
+      .run(nama, nomor, posisi, tanggalLahir, telepon, id);
+    // Pemain bisa sudah dihapus dari tab lain; jangan arahkan ke halaman 404.
+    if (hasil.changes === 0) {
+      revalidatePath("/", "layout");
+      redirect(`/skuad?galat=${encodeURIComponent("Pemain ini sudah dihapus. Perubahan tidak disimpan.")}`);
+    }
   } else {
     const hasil = db
       .prepare(

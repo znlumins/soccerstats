@@ -20,6 +20,8 @@ function teks(nilai: FormDataEntryValue | null): string {
 
 function angka(nilai: FormDataEntryValue | null): number | null {
   const s = teks(nilai);
+  // Number("") bernilai 0, jadi kolom kosong harus ditolak lebih dulu.
+  if (s === "") return null;
   const n = Number(s);
   return Number.isInteger(n) && n >= 0 && n <= 999 ? n : null;
 }

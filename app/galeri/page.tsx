@@ -78,10 +78,10 @@ export default async function HalamanGaleri({
                 />
                 <form
                   action={hapusFoto}
-                  className="absolute right-2 top-2 rounded-xl bg-white/95 p-0.5 shadow-panel"
+                  className="absolute inset-x-1.5 top-1.5 flex justify-end"
                 >
                   <input type="hidden" name="id" value={f.id} />
-                  <HapusButton label="Hapus" konfirmasi="Hapus foto ini?" />
+                  <HapusButton label="Hapus" konfirmasi="Hapus foto ini?" tumpuk />
                 </form>
               </div>
               <figcaption className="p-3">

@@ -24,21 +24,32 @@ export async function simpanSesi(formData: FormData) {
   const db = getDb();
 
   if (id > 0) {
-    const lama = db.prepare("SELECT jenis FROM events WHERE id = ?").get(id) as
-      | { jenis: string }
-      | undefined;
+    // Semua perubahan satu sesi disimpan sekaligus atau tidak sama sekali.
+    const ubah = db.transaction((): boolean => {
+      const lama = db.prepare("SELECT jenis FROM events WHERE id = ?").get(id) as
+        | { jenis: string }
+        | undefined;
+      // Sesi bisa sudah dihapus dari tab lain; jangan arahkan ke halaman 404.
+      if (!lama) return false;
 
-    // Pertandingan yang diubah jadi latihan: skor, gol, dan kartunya ikut dibuang
-    // supaya tidak tersangkut di statistik tanpa halaman untuk menghapusnya.
-    if (lama?.jenis === "pertandingan" && jenis === "latihan") {
-      db.prepare("DELETE FROM goals WHERE event_id = ?").run(id);
-      db.prepare("DELETE FROM cards WHERE event_id = ?").run(id);
-      db.prepare("UPDATE events SET skor_kita = NULL, skor_lawan = NULL WHERE id = ?").run(id);
+      // Pertandingan yang diubah jadi latihan: skor, gol, dan kartunya ikut dibuang
+      // supaya tidak tersangkut di statistik tanpa halaman untuk menghapusnya.
+      if (lama.jenis === "pertandingan" && jenis === "latihan") {
+        db.prepare("DELETE FROM goals WHERE event_id = ?").run(id);
+        db.prepare("DELETE FROM cards WHERE event_id = ?").run(id);
+        db.prepare("UPDATE events SET skor_kita = NULL, skor_lawan = NULL WHERE id = ?").run(id);
+      }
+
+      db.prepare(
+        "UPDATE events SET jenis = ?, tanggal = ?, jam = ?, lokasi = ?, lawan = ? WHERE id = ?",
+      ).run(jenis, tanggal, jam, lokasi, lawan, id);
+      return true;
+    });
+
+    if (!ubah()) {
+      revalidatePath("/", "layout");
+      redirect(`/jadwal?galat=${encodeURIComponent("Sesi ini sudah dihapus. Perubahan tidak disimpan.")}`);
     }
-
-    db.prepare(
-      "UPDATE events SET jenis = ?, tanggal = ?, jam = ?, lokasi = ?, lawan = ? WHERE id = ?",
-    ).run(jenis, tanggal, jam, lokasi, lawan, id);
     revalidatePath("/", "layout");
     redirect(`/jadwal/${id}?pesan=Jadwal+disimpan`);
   }

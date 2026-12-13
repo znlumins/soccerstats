@@ -102,7 +102,7 @@ export default async function HalamanPertandinganDetail({
               type="number"
               inputMode="numeric"
               min={0}
-              max={99}
+              max={999}
               required
               defaultValue={laga.skor_kita ?? ""}
               className="input"
@@ -118,7 +118,7 @@ export default async function HalamanPertandinganDetail({
               type="number"
               inputMode="numeric"
               min={0}
-              max={99}
+              max={999}
               required
               defaultValue={laga.skor_lawan ?? ""}
               className="input"

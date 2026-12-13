@@ -82,10 +82,14 @@ export async function tambahGol(formData: FormData) {
 export async function hapusGol(formData: FormData) {
   const eventId = Number(teks(formData.get("event_id")) || 0);
   const golId = Number(teks(formData.get("id")) || 0);
-  if (eventId && golId) {
-    const db = getDb();
-    db.prepare("DELETE FROM goals WHERE id = ? AND event_id = ?").run(golId, eventId);
+  if (!pertandinganAda(eventId)) {
+    kembali(0, "galat", "Pertandingan tidak ditemukan");
   }
+  if (!golId) {
+    kembali(eventId, "galat", "Data gol tidak dikenal");
+  }
+  const db = getDb();
+  db.prepare("DELETE FROM goals WHERE id = ? AND event_id = ?").run(golId, eventId);
   kembali(eventId, "pesan", "Pencetak gol dihapus");
 }
 
@@ -118,9 +122,13 @@ export async function tambahKartu(formData: FormData) {
 export async function hapusKartu(formData: FormData) {
   const eventId = Number(teks(formData.get("event_id")) || 0);
   const kartuId = Number(teks(formData.get("id")) || 0);
-  if (eventId && kartuId) {
-    const db = getDb();
-    db.prepare("DELETE FROM cards WHERE id = ? AND event_id = ?").run(kartuId, eventId);
+  if (!pertandinganAda(eventId)) {
+    kembali(0, "galat", "Pertandingan tidak ditemukan");
   }
+  if (!kartuId) {
+    kembali(eventId, "galat", "Data kartu tidak dikenal");
+  }
+  const db = getDb();
+  db.prepare("DELETE FROM cards WHERE id = ? AND event_id = ?").run(kartuId, eventId);
   kembali(eventId, "pesan", "Kartu dihapus");
 }

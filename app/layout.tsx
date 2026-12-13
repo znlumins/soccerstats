@@ -64,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </main>
 
             <footer className="mx-auto w-full max-w-5xl px-4 pb-24 pt-2 text-xs text-muted md:px-8 md:pb-8">
-              {klub.nama} · {klub.kota}
+              {klub.kota ? `${klub.nama} · ${klub.kota}` : klub.nama}
             </footer>
           </div>
         </div>
