@@ -82,15 +82,27 @@ export default function Dasbor() {
               {sesiTercatat.slice(-5).map((s) => {
                 const p = persen(s.hadir, s.tercatat);
                 return (
-                  <div key={s.id} className="flex w-8 flex-col items-center gap-1">
-                    <div className="flex h-12 w-6 items-end rounded bg-shell">
-                      <div className="w-full rounded bg-brand-500" style={{ height: `${p}%` }} />
-                    </div>
-                    <span className="angka text-[9px] text-muted">{s.tanggal.slice(8, 10)}</span>
-                  </div>
+                  <Link
+                    key={s.id}
+                    href={`/absensi/${s.id}`}
+                    title={`${formatTanggal(s.tanggal)}: ${s.hadir}/${s.tercatat} hadir (${p}%)`}
+                    className="group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg py-1 transition hover:bg-shell/70"
+                  >
+                    <span className="angka whitespace-nowrap text-[10px] leading-none text-muted transition group-hover:text-ink">
+                      {p}%
+                    </span>
+                    <span className="flex h-10 w-6 items-end rounded bg-shell">
+                      <span
+                        className="w-full rounded bg-brand-500 transition group-hover:bg-brand-600"
+                        style={{ height: `${p}%` }}
+                      />
+                    </span>
+                    <span className="angka whitespace-nowrap text-[10px] leading-none text-muted transition group-hover:text-ink">
+                      {s.tanggal.slice(8, 10)}/{s.tanggal.slice(5, 7)}
+                    </span>
+                  </Link>
                 );
               })}
-              <span className="ml-1 self-end pb-4 text-[10px] text-muted">% hadir</span>
             </div>
           )}
         </StatCard>
