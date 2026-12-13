@@ -4,6 +4,7 @@ const NAMA_BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep
 function bagianTanggal(iso: string) {
   const [tahun, bulan, tanggal] = iso.split("-").map(Number);
   if (!tahun || !bulan || !tanggal) return null;
+  if (bulan < 1 || bulan > 12 || tanggal < 1 || tanggal > 31) return null;
   return { tahun, bulan, tanggal };
 }
 
