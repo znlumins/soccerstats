@@ -76,15 +76,22 @@ export default async function HalamanIsiAbsensi({
       <form action={simpanAbsensi} className="space-y-4">
         <input type="hidden" name="event_id" value={sesi.id} />
 
-        <p className="rounded-xl border border-line bg-white px-3 py-2 text-xs text-muted">
-          Semua pemain otomatis dianggap hadir. Ubah hanya yang izin, sakit, atau tanpa kabar.
-        </p>
+        {pemain.length > 0 ? (
+          <p className="rounded-xl border border-line bg-white px-3 py-2 text-xs text-muted">
+            Semua pemain otomatis dianggap hadir. Ubah hanya yang izin, sakit, atau tanpa kabar.
+          </p>
+        ) : null}
 
         <div className="card overflow-hidden">
           <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
             <p className="text-xs font-medium text-muted">Daftar pemain</p>
             <p className="text-xs font-medium text-muted">{pemain.length} orang</p>
           </div>
+          {pemain.length === 0 ? (
+            <p className="p-4 text-sm text-muted">
+              Belum ada pemain di skuad. Tambahkan pemain lebih dulu di halaman Skuad.
+            </p>
+          ) : (
           <div className="divide-y divide-line">
             {pemain.map((p) => {
               const sekarang = tercatat[p.id];
@@ -117,11 +124,14 @@ export default async function HalamanIsiAbsensi({
               );
             })}
           </div>
+          )}
         </div>
 
-        <button type="submit" className="btn">
-          Simpan absensi
-        </button>
+        {pemain.length > 0 ? (
+          <button type="submit" className="btn">
+            Simpan absensi
+          </button>
+        ) : null}
       </form>
 
       {sesi.jenis === "pertandingan" ? (

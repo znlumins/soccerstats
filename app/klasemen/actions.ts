@@ -68,10 +68,19 @@ export async function simpanBaris(formData: FormData) {
 
   const db = getDb();
   if (id > 0) {
-    db.prepare(
-      `UPDATE standings SET tim = ?, jumlah_main = ?, menang = ?, seri = ?, kalah = ?,
+    const hasil = db
+      .prepare(
+        `UPDATE standings SET tim = ?, jumlah_main = ?, menang = ?, seri = ?, kalah = ?,
         gol_masuk = ?, gol_bobol = ? WHERE id = ?`,
-    ).run(tim, jumlahMain, menang, seri, kalah, golMasuk, golBobol, id);
+      )
+      .run(tim, jumlahMain, menang, seri, kalah, golMasuk, golBobol, id);
+    // Baris bisa sudah dihapus di tab lain; jangan arahkan ke halaman 404.
+    if (hasil.changes === 0) {
+      revalidatePath("/", "layout");
+      redirect(
+        `/klasemen?galat=${encodeURIComponent("Baris klasemen ini sudah dihapus. Perubahan tidak disimpan.")}`,
+      );
+    }
     revalidatePath("/", "layout");
     redirect(`/klasemen/${id}?pesan=Baris+klasemen+disimpan`);
   }
