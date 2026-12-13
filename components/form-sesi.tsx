@@ -71,6 +71,21 @@ export function FormSesi({
         <p className="mt-1 text-xs text-slate-500">Kosongkan kalau ini sesi latihan.</p>
       </div>
 
+      <div>
+        <label className="label" htmlFor="catatan">
+          Catatan sesi
+        </label>
+        <textarea
+          id="catatan"
+          name="catatan"
+          rows={3}
+          defaultValue={sesi?.catatan}
+          placeholder="Contoh: bawa rompi, fokus umpan pendek"
+          className="input resize-y"
+        />
+        <p className="mt-1 text-xs text-muted">Opsional. Ikut terkirim saat dibagikan.</p>
+      </div>
+
       <button type="submit" className="btn">
         {sesi ? "Simpan perubahan" : "Tambah ke jadwal"}
       </button>

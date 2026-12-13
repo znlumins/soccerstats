@@ -84,6 +84,21 @@ export function FormPemain({
         />
       </div>
 
+      <div>
+        <label className="label" htmlFor="catatan">
+          Catatan pelatih / kondisi
+        </label>
+        <textarea
+          id="catatan"
+          name="catatan"
+          rows={3}
+          defaultValue={pemain?.catatan}
+          placeholder="Contoh: pulih dari cedera ringan"
+          className="input resize-y"
+        />
+        <p className="mt-1 text-xs text-muted">Opsional. Hanya terlihat oleh pelatih.</p>
+      </div>
+
       <button type="submit" className="btn">
         {pemain ? "Simpan perubahan" : "Tambah ke skuad"}
       </button>

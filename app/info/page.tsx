@@ -75,6 +75,24 @@ export default async function HalamanInfo({
         </div>
       </form>
 
+      <section className="card space-y-3 p-4">
+        <h3 className="panel-judul">Cadangan &amp; Ekspor Data</h3>
+        <p className="text-sm leading-relaxed text-muted">
+          Unduh salinan database untuk disimpan di tempat aman, atau ekspor rekap pemain ke Excel.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <a href="/api/cadangan" className="btn-kecil">
+            Unduh cadangan database (.db)
+          </a>
+          <a href="/api/ekspor" className="btn-kecil">
+            Ekspor rekap pemain (.csv)
+          </a>
+        </div>
+        <p className="text-xs text-muted">
+          Simpan berkas cadangan di luar folder aplikasi, lalu ganti isi data/klub.db bila perlu.
+        </p>
+      </section>
+
       <section className="card space-y-2 p-4">
         <h3 className="panel-judul">Catatan data pribadi</h3>
         <p className="text-sm leading-relaxed text-muted">

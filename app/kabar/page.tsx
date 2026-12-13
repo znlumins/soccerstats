@@ -1,7 +1,9 @@
 import { HapusButton } from "@/components/hapus-button";
 import { IkonPlus } from "@/components/icons";
-import { getKabar } from "@/lib/data";
+import { getKabar, getKlub } from "@/lib/data";
 import { formatTanggal, hariIni } from "@/lib/format";
+import { teksKabar } from "@/lib/bagikan";
+import { TombolBagikanWa } from "@/components/tombol-bagikan-wa";
 import { PesanBanner } from "@/components/pesan-banner";
 import { hapusKabar, tambahKabar } from "./actions";
 
@@ -15,6 +17,7 @@ export default async function HalamanKabar({
 }) {
   const { pesan, galat } = await searchParams;
   const daftar = getKabar();
+  const klub = getKlub();
 
   return (
     <div className="space-y-4">
@@ -78,6 +81,9 @@ export default async function HalamanKabar({
                 </form>
               </div>
               <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink/85">{k.isi}</p>
+              <div className="mt-3">
+                <TombolBagikanWa teks={teksKabar(k, klub)} />
+              </div>
             </article>
           ))}
         </div>

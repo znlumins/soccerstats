@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { FormSesi } from "@/components/form-sesi";
 import { HapusButton } from "@/components/hapus-button";
 import { IkonAbsensi, IkonBola, IkonKembali } from "@/components/icons";
-import { LABEL_JENIS, getAbsensi, getGol, getKartu, getSatuSesi } from "@/lib/data";
+import { LABEL_JENIS, getAbsensi, getGol, getKartu, getKlub, getSatuSesi } from "@/lib/data";
 import { formatJam, formatTanggal } from "@/lib/format";
+import { teksSesi } from "@/lib/bagikan";
 import { PesanBanner } from "@/components/pesan-banner";
+import { TombolBagikanWa } from "@/components/tombol-bagikan-wa";
 import { hapusSesi, simpanSesi } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +26,7 @@ export default async function HalamanUbahSesi({
   const sesi = Number.isFinite(sesiId) ? getSatuSesi(sesiId) : undefined;
   if (!sesi) notFound();
 
+  const klub = getKlub();
   const jumlahAbsen = Object.keys(getAbsensi(sesi.id)).length;
   const jumlahGol = sesi.jenis === "pertandingan" ? getGol(sesi.id).length : 0;
   const jumlahKartu = sesi.jenis === "pertandingan" ? getKartu(sesi.id).length : 0;
@@ -45,6 +48,17 @@ export default async function HalamanUbahSesi({
       </div>
 
       <PesanBanner pesan={pesan} galat={galat} />
+
+      <TombolBagikanWa teks={teksSesi(sesi, klub)} />
+
+      {sesi.catatan ? (
+        <section className="card p-4">
+          <h3 className="panel-judul">Catatan sesi</h3>
+          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink/85">
+            {sesi.catatan}
+          </p>
+        </section>
+      ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="card p-4">

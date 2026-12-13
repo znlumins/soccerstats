@@ -48,7 +48,11 @@ export default async function HalamanKlasemen({
         <p className="subjudul">Poin: menang 3, seri 1.</p>
       </div>
 
-      <PesanBanner pesan={pesan} galat={galat} />
+      <PesanBanner
+        pesan={pesan}
+        galat={galat}
+        hapus={["tim", "jumlah_main", "menang", "seri", "kalah", "gol_masuk", "gol_bobol"]}
+      />
 
       <details className="card p-4" open={Boolean(galat)}>
         <summary className="buka">

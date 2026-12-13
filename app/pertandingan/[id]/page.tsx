@@ -5,6 +5,8 @@ import { IkonKembali, IkonPlus } from "@/components/icons";
 import { getGol, getKartu, getKlub, getPemain, getSatuSesi } from "@/lib/data";
 import { PesanBanner } from "@/components/pesan-banner";
 import { formatJam, formatTanggal } from "@/lib/format";
+import { teksRekapTanding } from "@/lib/bagikan";
+import { TombolBagikanWa } from "@/components/tombol-bagikan-wa";
 import { hapusGol, hapusKartu, simpanSkor, tambahGol, tambahKartu } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +32,18 @@ export default async function HalamanPertandinganDetail({
   const selesai = laga.skor_kita !== null && laga.skor_lawan !== null;
   const menang = selesai && (laga.skor_kita ?? 0) > (laga.skor_lawan ?? 0);
   const seri = selesai && laga.skor_kita === laga.skor_lawan;
+
+  // Gol dan kartu digabung; yang tanpa menit ditaruh di akhir.
+  const linimasa = [
+    ...gol.map((g) => ({ kunci: `gol-${g.id}`, menit: g.menit, jenis: "gol" as const, nama: g.nama, warna: "" })),
+    ...kartu.map((k) => ({
+      kunci: `kartu-${k.id}`,
+      menit: k.menit,
+      jenis: "kartu" as const,
+      nama: k.nama,
+      warna: k.warna,
+    })),
+  ].sort((a, b) => (a.menit ?? 999) - (b.menit ?? 999));
 
   return (
     <div className="space-y-4">
@@ -83,10 +97,24 @@ export default async function HalamanPertandinganDetail({
           </div>
         </div>
 
-        <Link href={`/absensi/${laga.id}`} className="btn-kecil mt-4 w-full sm:w-auto">
-          Lihat absensi pertandingan
-        </Link>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link href={`/absensi/${laga.id}`} className="btn-kecil">
+            Lihat absensi pertandingan
+          </Link>
+        </div>
+        <div className="mt-2">
+          <TombolBagikanWa teks={teksRekapTanding(laga, klub, gol, kartu)} />
+        </div>
       </section>
+
+      {laga.catatan ? (
+        <section className="card p-4">
+          <h3 className="panel-judul">Catatan pertandingan</h3>
+          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink/85">
+            {laga.catatan}
+          </p>
+        </section>
+      ) : null}
 
       <form action={simpanSkor} className="card space-y-3 p-4">
         <input type="hidden" name="event_id" value={laga.id} />
@@ -130,8 +158,41 @@ export default async function HalamanPertandinganDetail({
         </button>
       </form>
 
+      <section className="card p-4">
+        <div className="flex items-center justify-between">
+          <h3 className="panel-judul">Linimasa laga</h3>
+          <span className="badge bg-shell text-muted">{linimasa.length}</span>
+        </div>
+        {linimasa.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">Belum ada gol atau kartu pada laga ini.</p>
+        ) : (
+          <ol className="mt-3 divide-y divide-line">
+            {linimasa.map((k) => (
+              <li key={k.kunci} className="flex items-center gap-3 py-2">
+                <span className="angka w-9 shrink-0 text-xs font-semibold text-muted">
+                  {k.menit ? `${k.menit}'` : "—"}
+                </span>
+                <span
+                  className={`h-3 w-3 shrink-0 rounded-full ${
+                    k.jenis === "gol"
+                      ? "bg-brand-500"
+                      : k.warna === "merah"
+                        ? "bg-red-500"
+                        : "bg-amber-400"
+                  }`}
+                />
+                <span className="min-w-0 flex-1 truncate text-sm">{k.nama}</span>
+                <span className="shrink-0 text-[11px] text-muted">
+                  {k.jenis === "gol" ? "Gol" : `Kartu ${k.warna}`}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="card p-4">
+        <section className="card min-w-0 p-4">
           <div className="flex items-center justify-between">
             <h3 className="panel-judul">Pencetak gol</h3>
             <span className="badge bg-shell text-muted">{gol.length}</span>
@@ -160,7 +221,7 @@ export default async function HalamanPertandinganDetail({
           <form action={tambahGol} className="mt-3 space-y-2.5 rounded-xl bg-shell p-3">
             <input type="hidden" name="event_id" value={laga.id} />
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Tambah gol</p>
-            <select name="player_id" required defaultValue="" className="input">
+            <select name="player_id" required defaultValue="" className="input min-w-0">
               <option value="" disabled>
                 Pilih pemain
               </option>
@@ -185,7 +246,7 @@ export default async function HalamanPertandinganDetail({
           </form>
         </section>
 
-        <section className="card p-4">
+        <section className="card min-w-0 p-4">
           <div className="flex items-center justify-between">
             <h3 className="panel-judul">Kartu</h3>
             <span className="badge bg-shell text-muted">{kartu.length}</span>
@@ -226,7 +287,7 @@ export default async function HalamanPertandinganDetail({
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
               Tambah kartu
             </p>
-            <select name="player_id" required defaultValue="" className="input">
+            <select name="player_id" required defaultValue="" className="input min-w-0">
               <option value="" disabled>
                 Pilih pemain
               </option>
@@ -236,8 +297,8 @@ export default async function HalamanPertandinganDetail({
                 </option>
               ))}
             </select>
-            <div className="grid grid-cols-2 gap-2.5">
-              <select name="warna" defaultValue="kuning" className="input">
+            <div className="grid min-w-0 grid-cols-2 gap-2.5">
+              <select name="warna" defaultValue="kuning" className="input min-w-0">
                 <option value="kuning">Kuning</option>
                 <option value="merah">Merah</option>
               </select>

@@ -17,6 +17,7 @@ export async function simpanPemain(formData: FormData) {
   const posisi = teks(formData.get("posisi"));
   const tanggalLahir = teks(formData.get("tanggal_lahir"));
   const telepon = teks(formData.get("telepon"));
+  const catatan = teks(formData.get("catatan"));
 
   // Kembali ke form yang sama: halaman ubah kalau sedang mengubah pemain.
   const kembali = (kunci: "pesan" | "galat", pesan: string): never => {
@@ -43,9 +44,9 @@ export async function simpanPemain(formData: FormData) {
   if (id > 0) {
     const hasil = db
       .prepare(
-        "UPDATE players SET nama = ?, nomor = ?, posisi = ?, tanggal_lahir = ?, telepon = ? WHERE id = ?",
+        "UPDATE players SET nama = ?, nomor = ?, posisi = ?, tanggal_lahir = ?, telepon = ?, catatan = ? WHERE id = ?",
       )
-      .run(nama, nomor, posisi, tanggalLahir, telepon, id);
+      .run(nama, nomor, posisi, tanggalLahir, telepon, catatan, id);
     // Pemain bisa sudah dihapus dari tab lain; jangan arahkan ke halaman 404.
     if (hasil.changes === 0) {
       revalidatePath("/", "layout");
@@ -54,9 +55,9 @@ export async function simpanPemain(formData: FormData) {
   } else {
     const hasil = db
       .prepare(
-        "INSERT INTO players (nama, nomor, posisi, tanggal_lahir, telepon) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO players (nama, nomor, posisi, tanggal_lahir, telepon, catatan) VALUES (?, ?, ?, ?, ?, ?)",
       )
-      .run(nama, nomor, posisi, tanggalLahir, telepon);
+      .run(nama, nomor, posisi, tanggalLahir, telepon, catatan);
     idTersimpan = Number(hasil.lastInsertRowid);
   }
 
@@ -64,12 +65,12 @@ export async function simpanPemain(formData: FormData) {
   const kembar = db
     .prepare("SELECT nama FROM players WHERE nomor = ? AND id <> ? LIMIT 1")
     .get(nomor, idTersimpan) as { nama: string } | undefined;
-  const catatan = kembar ? ` Nomor ${nomor} juga dipakai ${kembar.nama}.` : "";
+  const catatanNomor = kembar ? ` Nomor ${nomor} juga dipakai ${kembar.nama}.` : "";
 
   revalidatePath("/", "layout");
   kembali(
     "pesan",
-    (id > 0 ? "Data pemain disimpan." : "Pemain baru ditambahkan.") + catatan,
+    (id > 0 ? "Data pemain disimpan." : "Pemain baru ditambahkan.") + catatanNomor,
   );
 }
 

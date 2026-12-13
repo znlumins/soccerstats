@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "./logo";
 import {
   IkonAbsensi,
   IkonBeranda,
@@ -42,7 +43,7 @@ const BAWAH = [
 
 const MENU_LAIN = ["/pertandingan", "/statistik", "/klasemen", "/kabar", "/galeri", "/info", "/lainnya"];
 
-export function Nav() {
+export function Nav({ pelatih, tanggal }: { pelatih: string; tanggal: string }) {
   const pathname = usePathname();
   const aktif = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const aktifLainnya =
@@ -52,15 +53,15 @@ export function Nav() {
   return (
     <>
       <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col overflow-y-auto border-r border-line bg-white px-3 py-4 md:flex">
-        <Link href="/" className="mb-6 flex items-center gap-2.5 px-1">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white">
-            <IkonBola className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold leading-tight">Klub Kita</p>
-            <p className="text-[10px] text-muted">Catatan tim</p>
-          </div>
+        <Link href="/" className="mb-1 px-1 text-brand-700">
+          <Logo className="h-8 w-auto" />
         </Link>
+        <div className="mb-5 px-1">
+          <p className="truncate text-xs font-semibold text-ink">Klub Kita</p>
+          <p className="truncate text-[10px] leading-snug text-muted">
+            {pelatih} · {tanggal}
+          </p>
+        </div>
 
         {[
           { judul: "Tim", menu: TIM },

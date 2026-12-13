@@ -82,6 +82,15 @@ export default async function HalamanUbahPemain({
         </div>
       ) : null}
 
+      {pemain.catatan ? (
+        <section className="card p-4">
+          <h3 className="panel-judul">Catatan pelatih</h3>
+          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink/85">
+            {pemain.catatan}
+          </p>
+        </section>
+      ) : null}
+
       <div className="card p-4">
         <h3 className="panel-judul mb-3">Ubah data pemain</h3>
         <FormPemain action={simpanPemain} pemain={pemain} />

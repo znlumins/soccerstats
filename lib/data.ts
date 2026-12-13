@@ -39,6 +39,7 @@ export type Pemain = {
   posisi: Posisi;
   tanggal_lahir: string;
   telepon: string;
+  catatan: string;
 };
 
 export type Sesi = {
@@ -48,6 +49,7 @@ export type Sesi = {
   jam: string;
   lokasi: string;
   lawan: string;
+  catatan: string;
   skor_kita: number | null;
   skor_lawan: number | null;
 };

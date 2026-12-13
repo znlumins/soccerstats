@@ -16,6 +16,7 @@ export async function simpanSesi(formData: FormData) {
   const jam = teks(formData.get("jam"));
   const lokasi = teks(formData.get("lokasi"));
   const lawan = jenis === "pertandingan" ? teks(formData.get("lawan")) || "Belum ditentukan" : "";
+  const catatan = teks(formData.get("catatan"));
 
   if (!tanggal || !jam || !lokasi) {
     const query = "galat=Tanggal%2C+jam%2C+dan+lokasi+harus+diisi";
@@ -46,8 +47,8 @@ export async function simpanSesi(formData: FormData) {
       }
 
       db.prepare(
-        "UPDATE events SET jenis = ?, tanggal = ?, jam = ?, lokasi = ?, lawan = ? WHERE id = ?",
-      ).run(jenis, tanggal, jam, lokasi, lawan, id);
+        "UPDATE events SET jenis = ?, tanggal = ?, jam = ?, lokasi = ?, lawan = ?, catatan = ? WHERE id = ?",
+      ).run(jenis, tanggal, jam, lokasi, lawan, catatan, id);
       return true;
     });
 
@@ -60,8 +61,8 @@ export async function simpanSesi(formData: FormData) {
   }
 
   db.prepare(
-    "INSERT INTO events (jenis, tanggal, jam, lokasi, lawan) VALUES (?, ?, ?, ?, ?)",
-  ).run(jenis, tanggal, jam, lokasi, lawan);
+    "INSERT INTO events (jenis, tanggal, jam, lokasi, lawan, catatan) VALUES (?, ?, ?, ?, ?, ?)",
+  ).run(jenis, tanggal, jam, lokasi, lawan, catatan);
 
   revalidatePath("/", "layout");
   redirect("/jadwal?pesan=Jadwal+baru+ditambahkan");

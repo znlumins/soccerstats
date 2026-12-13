@@ -32,9 +32,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="id" className={`${sans.variable} ${skor.variable}`}>
       <body>
         <div className="flex min-h-screen">
-          <Nav />
+          <Nav pelatih={klub.pelatih} tanggal={formatTanggal(hariIni())} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-10 border-b border-line bg-white/85 backdrop-blur">
+            <header className="sticky top-0 z-10 border-b border-line bg-white/85 backdrop-blur md:hidden">
               <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 md:px-8">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-[11px] font-bold text-white md:hidden">

@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS players (
   nomor INTEGER NOT NULL,
   posisi TEXT NOT NULL,
   tanggal_lahir TEXT NOT NULL DEFAULT '',
-  telepon TEXT NOT NULL DEFAULT ''
+  telepon TEXT NOT NULL DEFAULT '',
+  catatan TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS events (
@@ -31,6 +32,7 @@ CREATE TABLE IF NOT EXISTS events (
   jam TEXT NOT NULL,
   lokasi TEXT NOT NULL,
   lawan TEXT NOT NULL DEFAULT '',
+  catatan TEXT NOT NULL DEFAULT '',
   skor_kita INTEGER,
   skor_lawan INTEGER
 );
@@ -97,10 +99,24 @@ export function getDb(): DB {
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   db.exec(SKEMA);
+  migrasi(db);
   seed(db);
 
   globalForDb.__klubDb = db;
   return db;
+}
+
+/** Tambah kolom baru pada database lama tanpa menghapus data. */
+function migrasi(db: DB) {
+  const kolom = (tabel: string) =>
+    (db.prepare(`PRAGMA table_info(${tabel})`).all() as { name: string }[]).map((k) => k.name);
+
+  if (!kolom("players").includes("catatan")) {
+    db.exec("ALTER TABLE players ADD COLUMN catatan TEXT NOT NULL DEFAULT ''");
+  }
+  if (!kolom("events").includes("catatan")) {
+    db.exec("ALTER TABLE events ADD COLUMN catatan TEXT NOT NULL DEFAULT ''");
+  }
 }
 
 const CONTOH_PEMAIN: [string, number, string, string, string][] = [

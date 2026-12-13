@@ -59,7 +59,12 @@ export default async function HalamanIsiAbsensi({
             {sesi.jenis === "pertandingan" && sesi.lawan ? ` · lawan ${sesi.lawan}` : ""}
           </p>
         </div>
-        <span className="badge bg-shell text-muted">{LABEL_JENIS[sesi.jenis]}</span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {pemain.length > 0 && Object.keys(tercatat).length === 0 ? (
+            <span className="badge bg-amber-50 text-amber-700">Belum disimpan</span>
+          ) : null}
+          <span className="badge bg-shell text-muted">{LABEL_JENIS[sesi.jenis]}</span>
+        </div>
       </div>
 
       <PesanBanner pesan={pesan} galat={galat} />

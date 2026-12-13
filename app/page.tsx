@@ -18,6 +18,8 @@ import {
   type Posisi,
 } from "@/lib/data";
 import { formatJam, formatTanggal, hariIni, persen } from "@/lib/format";
+import { teksSesi } from "@/lib/bagikan";
+import { TombolBagikanWa } from "@/components/tombol-bagikan-wa";
 
 export const dynamic = "force-dynamic";
 
@@ -160,6 +162,9 @@ export default function Dasbor() {
                   Lawan: {sesiBerikutnya.lawan || "belum ditentukan"}
                 </p>
               ) : null}
+              <div className="mt-3">
+                <TombolBagikanWa teks={teksSesi(sesiBerikutnya, klub)} nada="gelap" />
+              </div>
               <div className="mt-auto flex gap-2 pt-6">
                 <Link href={`/absensi/${sesiBerikutnya.id}`} className="btn flex-1">
                   Isi absensi
