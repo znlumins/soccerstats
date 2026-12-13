@@ -225,7 +225,7 @@ export default function Dasbor() {
                   className="flex min-h-10 items-center gap-3 rounded-xl px-2 hover:bg-shell"
                 >
                   <span className="w-16 shrink-0 whitespace-nowrap text-xs text-muted">
-                    {formatTanggal(s.tanggal).split(", ")[1].replace(/ \d{4}$/, "")}
+                    {(formatTanggal(s.tanggal).split(", ")[1] ?? "—").replace(/ \d{4}$/, "")}
                   </span>
                   <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
                     <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${p}%` }} />
