@@ -142,7 +142,7 @@ export function Nav({
             <>
               <div className="flex items-center justify-between gap-2 px-1">
                 <Link href="/" className="flex min-w-0 text-brand-700">
-                  <Logo className="h-[18px] w-auto" />
+                  <Logo className="h-5 w-auto" />
                 </Link>
                 <button
                   type="button"
