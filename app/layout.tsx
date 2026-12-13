@@ -1,10 +1,24 @@
 import type { Metadata } from "next";
+import { Barlow_Condensed, Plus_Jakarta_Sans } from "next/font/google";
 import { getKlub } from "@/lib/data";
 import { Nav } from "@/components/nav";
 import { formatTanggal, hariIni } from "@/lib/format";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
+
+const sans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const skor = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-skor",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Klub Kita — catatan tim sepak bola",
@@ -15,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const klub = getKlub();
 
   return (
-    <html lang="id">
+    <html lang="id" className={`${sans.variable} ${skor.variable}`}>
       <body>
         <div className="flex min-h-screen">
           <Nav />
@@ -50,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </main>
 
             <footer className="mx-auto w-full max-w-5xl px-4 pb-24 pt-2 text-xs text-muted md:px-8 md:pb-8">
-              Satu klub, tanpa login. Data tersimpan di server aplikasi.
+              {klub.nama} · {klub.kota}
             </footer>
           </div>
         </div>

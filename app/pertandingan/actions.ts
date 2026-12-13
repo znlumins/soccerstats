@@ -15,9 +15,25 @@ function angkaAtauNull(nilai: FormDataEntryValue | null): number | null {
   return Number.isInteger(n) && n >= 0 && n <= 999 ? n : null;
 }
 
-function kembali(eventId: number, pesan: string): never {
+function kembali(eventId: number, kunci: "pesan" | "galat", pesan: string): never {
   revalidatePath("/", "layout");
-  redirect(`/pertandingan/${eventId}?pesan=${encodeURIComponent(pesan)}`);
+  if (!eventId) {
+    redirect(`/pertandingan?${kunci}=${encodeURIComponent(pesan)}`);
+  }
+  redirect(`/pertandingan/${eventId}?${kunci}=${encodeURIComponent(pesan)}`);
+}
+
+/** Pastikan sesi masih ada dan masih berjenis pertandingan. */
+function pertandinganAda(eventId: number): boolean {
+  const db = getDb();
+  return Boolean(
+    db.prepare("SELECT 1 FROM events WHERE id = ? AND jenis = 'pertandingan'").get(eventId),
+  );
+}
+
+function pemainAda(playerId: number): boolean {
+  const db = getDb();
+  return Boolean(db.prepare("SELECT 1 FROM players WHERE id = ?").get(playerId));
 }
 
 export async function simpanSkor(formData: FormData) {
@@ -25,21 +41,18 @@ export async function simpanSkor(formData: FormData) {
   const skorKita = angkaAtauNull(formData.get("skor_kita"));
   const skorLawan = angkaAtauNull(formData.get("skor_lawan"));
 
-  if (!eventId) {
-    redirect("/pertandingan?galat=Pertandingan+tidak+ditemukan");
+  if (!pertandinganAda(eventId)) {
+    kembali(0, "galat", "Pertandingan tidak ditemukan");
   }
   if (skorKita === null || skorLawan === null) {
-    revalidatePath("/", "layout");
-    redirect(`/pertandingan/${eventId}?galat=Isi+skor+kedua+tim`);
+    kembali(eventId, "galat", "Isi skor kedua tim");
   }
 
   const db = getDb();
-  db.prepare("UPDATE events SET skor_kita = ?, skor_lawan = ? WHERE id = ? AND jenis = 'pertandingan'").run(
-    skorKita,
-    skorLawan,
-    eventId,
-  );
-  kembali(eventId, "Skor disimpan");
+  db.prepare(
+    "UPDATE events SET skor_kita = ?, skor_lawan = ? WHERE id = ? AND jenis = 'pertandingan'",
+  ).run(skorKita, skorLawan, eventId);
+  kembali(eventId, "pesan", "Skor disimpan");
 }
 
 export async function tambahGol(formData: FormData) {
@@ -47,12 +60,14 @@ export async function tambahGol(formData: FormData) {
   const playerId = Number(teks(formData.get("player_id")) || 0);
   const menit = angkaAtauNull(formData.get("menit"));
 
-  if (!eventId) {
-    redirect("/pertandingan?galat=Pertandingan+tidak+ditemukan");
+  if (!pertandinganAda(eventId)) {
+    kembali(0, "galat", "Pertandingan tidak ditemukan");
   }
   if (!playerId) {
-    revalidatePath("/", "layout");
-    redirect(`/pertandingan/${eventId}?galat=Pilih+pemain+pencetak+gol`);
+    kembali(eventId, "galat", "Pilih pemain pencetak gol");
+  }
+  if (!pemainAda(playerId)) {
+    kembali(eventId, "galat", "Pemain tidak ditemukan");
   }
 
   const db = getDb();
@@ -61,7 +76,7 @@ export async function tambahGol(formData: FormData) {
     playerId,
     menit,
   );
-  kembali(eventId, "Pencetak gol ditambahkan");
+  kembali(eventId, "pesan", "Pencetak gol ditambahkan");
 }
 
 export async function hapusGol(formData: FormData) {
@@ -69,9 +84,9 @@ export async function hapusGol(formData: FormData) {
   const golId = Number(teks(formData.get("id")) || 0);
   if (eventId && golId) {
     const db = getDb();
-    db.prepare("DELETE FROM goals WHERE id = ?").run(golId);
+    db.prepare("DELETE FROM goals WHERE id = ? AND event_id = ?").run(golId, eventId);
   }
-  kembali(eventId || 0, "Pencetak gol dihapus");
+  kembali(eventId, "pesan", "Pencetak gol dihapus");
 }
 
 export async function tambahKartu(formData: FormData) {
@@ -80,12 +95,14 @@ export async function tambahKartu(formData: FormData) {
   const warna = teks(formData.get("warna")) === "merah" ? "merah" : "kuning";
   const menit = angkaAtauNull(formData.get("menit"));
 
-  if (!eventId) {
-    redirect("/pertandingan?galat=Pertandingan+tidak+ditemukan");
+  if (!pertandinganAda(eventId)) {
+    kembali(0, "galat", "Pertandingan tidak ditemukan");
   }
   if (!playerId) {
-    revalidatePath("/", "layout");
-    redirect(`/pertandingan/${eventId}?galat=Pilih+pemain+yang+mendapat+kartu`);
+    kembali(eventId, "galat", "Pilih pemain yang mendapat kartu");
+  }
+  if (!pemainAda(playerId)) {
+    kembali(eventId, "galat", "Pemain tidak ditemukan");
   }
 
   const db = getDb();
@@ -95,7 +112,7 @@ export async function tambahKartu(formData: FormData) {
     warna,
     menit,
   );
-  kembali(eventId, "Kartu ditambahkan");
+  kembali(eventId, "pesan", "Kartu ditambahkan");
 }
 
 export async function hapusKartu(formData: FormData) {
@@ -103,7 +120,7 @@ export async function hapusKartu(formData: FormData) {
   const kartuId = Number(teks(formData.get("id")) || 0);
   if (eventId && kartuId) {
     const db = getDb();
-    db.prepare("DELETE FROM cards WHERE id = ?").run(kartuId);
+    db.prepare("DELETE FROM cards WHERE id = ? AND event_id = ?").run(kartuId, eventId);
   }
-  kembali(eventId || 0, "Kartu dihapus");
+  kembali(eventId, "pesan", "Kartu dihapus");
 }

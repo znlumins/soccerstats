@@ -21,6 +21,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
+          "var(--font-sans)",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",
@@ -30,6 +31,7 @@ const config: Config = {
           "Arial",
           "sans-serif",
         ],
+        skor: ["var(--font-skor)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       boxShadow: {
         panel: "0 1px 2px rgba(24, 24, 20, 0.04)",

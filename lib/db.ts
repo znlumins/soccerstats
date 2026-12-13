@@ -71,6 +71,11 @@ CREATE TABLE IF NOT EXISTS gallery (
   tanggal TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS meta (
+  kunci TEXT PRIMARY KEY,
+  nilai TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS standings (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tim TEXT NOT NULL,
@@ -118,12 +123,23 @@ const CONTOH_PEMAIN: [string, number, string, string, string][] = [
 ];
 
 function seed(db: DB) {
-  const cek = (tabel: string) =>
-    (db.prepare(`SELECT COUNT(*) AS c FROM ${tabel}`).get() as { c: number }).c;
+  // Seed hanya sekali per database. Tanpa penanda ini, data contoh muncul lagi
+  // setiap kali pengguna menghapus semua pemain, kabar, atau klasemen.
+  const sudah = db.prepare("SELECT 1 FROM meta WHERE kunci = 'seed'").get();
+  if (sudah) return;
 
-  if (cek("players") === 0) seedInti(db);
-  if (cek("news") === 0) seedKabar(db);
-  if (cek("standings") === 0) seedKlasemen(db);
+  const hitung = (tabel: string) =>
+    (db.prepare(`SELECT COUNT(*) AS c FROM ${tabel}`).get() as { c: number }).c;
+  const adaData = hitung("players") + hitung("events") + hitung("news") + hitung("standings") > 0;
+
+  // Database lama yang sudah berisi data cukup ditandai, tanpa menambah contoh baru.
+  if (!adaData) {
+    seedInti(db);
+    seedKabar(db);
+    seedKlasemen(db);
+  }
+
+  db.prepare("INSERT OR REPLACE INTO meta (kunci, nilai) VALUES ('seed', '1')").run();
 }
 
 function seedInti(db: DB) {

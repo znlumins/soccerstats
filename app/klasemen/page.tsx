@@ -44,7 +44,7 @@ export default async function HalamanKlasemen({
     <div className="space-y-4">
       <div>
         <h2 className="judul-halaman">Klasemen</h2>
-        <p className="subjudul">Diisi manual. Poin dihitung otomatis: menang 3, seri 1.</p>
+        <p className="subjudul">Poin: menang 3, seri 1.</p>
       </div>
 
       {pesan ? <p className="pesan">{pesan}</p> : null}

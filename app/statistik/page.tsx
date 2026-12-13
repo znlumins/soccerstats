@@ -19,6 +19,11 @@ export default function HalamanStatistik() {
   const pemainKartu = [...pemain]
     .filter((p) => p.kuning + p.merah > 0)
     .sort((a, b) => b.merah - a.merah || b.kuning - a.kuning);
+  // Urutkan kehadiran menurut persentase, bukan menurut gol.
+  const pemainHadir = [...pemain].sort(
+    (a, b) =>
+      b.hadir / (b.tercatat || 1) - a.hadir / (a.tercatat || 1) || a.nomor - b.nomor,
+  );
 
   return (
     <div className="space-y-4">
@@ -100,7 +105,7 @@ export default function HalamanStatistik() {
             </Link>
           </div>
           <ul className="divide-y divide-line">
-            {pemain.slice(0, 8).map((p) => (
+            {pemainHadir.map((p) => (
               <li key={p.id} className="baris-tabel">
                 <span className="angka flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-shell text-xs font-semibold">
                   {p.nomor}

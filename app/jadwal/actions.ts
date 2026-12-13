@@ -17,12 +17,25 @@ export async function simpanSesi(formData: FormData) {
   const lawan = jenis === "pertandingan" ? teks(formData.get("lawan")) || "Belum ditentukan" : "";
 
   if (!tanggal || !jam || !lokasi) {
-    redirect("/jadwal?galat=Tanggal%2C+jam%2C+dan+lokasi+harus+diisi");
+    const query = "galat=Tanggal%2C+jam%2C+dan+lokasi+harus+diisi";
+    redirect(id > 0 ? `/jadwal/${id}?${query}` : `/jadwal?${query}`);
   }
 
   const db = getDb();
 
   if (id > 0) {
+    const lama = db.prepare("SELECT jenis FROM events WHERE id = ?").get(id) as
+      | { jenis: string }
+      | undefined;
+
+    // Pertandingan yang diubah jadi latihan: skor, gol, dan kartunya ikut dibuang
+    // supaya tidak tersangkut di statistik tanpa halaman untuk menghapusnya.
+    if (lama?.jenis === "pertandingan" && jenis === "latihan") {
+      db.prepare("DELETE FROM goals WHERE event_id = ?").run(id);
+      db.prepare("DELETE FROM cards WHERE event_id = ?").run(id);
+      db.prepare("UPDATE events SET skor_kita = NULL, skor_lawan = NULL WHERE id = ?").run(id);
+    }
+
     db.prepare(
       "UPDATE events SET jenis = ?, tanggal = ?, jam = ?, lokasi = ?, lawan = ? WHERE id = ?",
     ).run(jenis, tanggal, jam, lokasi, lawan, id);

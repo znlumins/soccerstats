@@ -1,4 +1,10 @@
-import { getGaleri, getKabar, getKlub, getPemain, getSesiRingkas } from "@/lib/data";
+import {
+  getGaleri,
+  getJumlahKabar,
+  getKlub,
+  getPemain,
+  getSesiRingkas,
+} from "@/lib/data";
 import { simpanInfoKlub } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +20,7 @@ export default async function HalamanInfo({
   const jumlah = {
     pemain: getPemain().length,
     sesi: getSesiRingkas().length,
-    kabar: getKabar(999).length,
+    kabar: getJumlahKabar(),
     foto: getGaleri().length,
   };
 
@@ -22,7 +28,7 @@ export default async function HalamanInfo({
     <div className="space-y-4">
       <div>
         <h2 className="judul-halaman">Info Klub</h2>
-        <p className="subjudul">Nama ini muncul di header dan di setiap halaman.</p>
+        <p className="subjudul">Nama klub, pelatih, dan kota.</p>
       </div>
 
       {pesan ? <p className="pesan">{pesan}</p> : null}

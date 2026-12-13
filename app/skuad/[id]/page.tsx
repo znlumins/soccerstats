@@ -26,7 +26,7 @@ export default async function HalamanUbahPemain({
   const rekap = getRekapPerPemain().find((r) => r.id === pemain.id);
   const usia = umur(pemain.tanggal_lahir);
   const nomorTelepon = pemain.telepon.replace(/[^0-9+]/g, "");
-  const nomorWa = nomorTelepon.replace(/^0/, "62").replace(/^\+/, "");
+  const nomorWa = nomorTelepon.replace(/^\+/, "").replace(/^0/, "62");
 
   return (
     <div className="space-y-4">

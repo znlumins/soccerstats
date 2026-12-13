@@ -63,4 +63,7 @@
   .angka {
     @apply tabular-nums tracking-tight;
   }
+  .skor {
+    @apply font-skor font-semibold leading-none tracking-tight;
+  }
 }

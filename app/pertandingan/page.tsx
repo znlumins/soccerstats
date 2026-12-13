@@ -87,7 +87,7 @@ export default async function HalamanPertandingan({
                     </div>
                     {selesai ? (
                       <div className="shrink-0 text-right">
-                        <p className="angka text-lg font-semibold">
+                        <p className="skor text-xl">
                           {laga.skor_kita} – {laga.skor_lawan}
                         </p>
                         <span

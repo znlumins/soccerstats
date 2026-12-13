@@ -26,7 +26,6 @@ export default function HalamanLainnya() {
     <div className="space-y-4">
       <div>
         <h2 className="judul-halaman">Menu lainnya</h2>
-        <p className="subjudul">Semua fitur di luar menu utama.</p>
       </div>
 
       <div className="card overflow-hidden">
@@ -47,10 +46,6 @@ export default function HalamanLainnya() {
           ))}
         </ul>
       </div>
-
-      <p className="text-xs text-muted">
-        Menu utama ada di bilah bawah: Dasbor, Skuad, Jadwal, Absensi, dan Lainnya.
-      </p>
     </div>
   );
 }

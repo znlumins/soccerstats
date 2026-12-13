@@ -17,29 +17,48 @@ export async function simpanPemain(formData: FormData) {
   const tanggalLahir = teks(formData.get("tanggal_lahir"));
   const telepon = teks(formData.get("telepon"));
 
+  // Kembali ke form yang sama: halaman ubah kalau sedang mengubah pemain.
+  const kembali = (kunci: "pesan" | "galat", pesan: string): never => {
+    const query = `${kunci}=${encodeURIComponent(pesan)}`;
+    redirect(id > 0 ? `/skuad/${id}?${query}` : `/skuad?${query}`);
+  };
+
   if (!nama) {
-    redirect("/skuad?galat=Nama+pemain+harus+diisi");
+    kembali("galat", "Nama pemain harus diisi");
   }
   if (!Number.isInteger(nomor) || nomor < 1 || nomor > 99) {
-    redirect("/skuad?galat=Nomor+punggung+harus+angka+1+sampai+99");
+    kembali("galat", "Nomor punggung harus angka 1 sampai 99");
   }
   if (!DAFTAR_POSISI.includes(posisi as never)) {
-    redirect("/skuad?galat=Posisi+tidak+dikenal");
+    kembali("galat", "Posisi tidak dikenal");
   }
 
   const db = getDb();
+  let idTersimpan = id;
   if (id > 0) {
     db.prepare(
       "UPDATE players SET nama = ?, nomor = ?, posisi = ?, tanggal_lahir = ?, telepon = ? WHERE id = ?",
     ).run(nama, nomor, posisi, tanggalLahir, telepon, id);
   } else {
-    db.prepare(
-      "INSERT INTO players (nama, nomor, posisi, tanggal_lahir, telepon) VALUES (?, ?, ?, ?, ?)",
-    ).run(nama, nomor, posisi, tanggalLahir, telepon);
+    const hasil = db
+      .prepare(
+        "INSERT INTO players (nama, nomor, posisi, tanggal_lahir, telepon) VALUES (?, ?, ?, ?, ?)",
+      )
+      .run(nama, nomor, posisi, tanggalLahir, telepon);
+    idTersimpan = Number(hasil.lastInsertRowid);
   }
 
+  // Nomor kembar tidak dilarang, hanya diberi catatan.
+  const kembar = db
+    .prepare("SELECT nama FROM players WHERE nomor = ? AND id <> ? LIMIT 1")
+    .get(nomor, idTersimpan) as { nama: string } | undefined;
+  const catatan = kembar ? ` Nomor ${nomor} juga dipakai ${kembar.nama}.` : "";
+
   revalidatePath("/", "layout");
-  redirect(id > 0 ? `/skuad?pesan=Data+pemain+disimpan` : "/skuad?pesan=Pemain+baru+ditambahkan");
+  kembali(
+    "pesan",
+    (id > 0 ? "Data pemain disimpan." : "Pemain baru ditambahkan.") + catatan,
+  );
 }
 
 export async function hapusPemain(formData: FormData) {

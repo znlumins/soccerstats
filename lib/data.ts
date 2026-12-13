@@ -199,6 +199,7 @@ export function getGol(eventId: number): Gol[] {
     .prepare(
       `SELECT g.id, g.player_id, p.nama, g.menit
        FROM goals g JOIN players p ON p.id = g.player_id
+       JOIN events e ON e.id = g.event_id AND e.jenis = 'pertandingan'
        WHERE g.event_id = ?
        ORDER BY COALESCE(g.menit, 999) ASC, g.id ASC`,
     )
@@ -211,6 +212,7 @@ export function getKartu(eventId: number): Kartu[] {
     .prepare(
       `SELECT c.id, c.player_id, p.nama, c.warna, c.menit
        FROM cards c JOIN players p ON p.id = c.player_id
+       JOIN events e ON e.id = c.event_id AND e.jenis = 'pertandingan'
        WHERE c.event_id = ?
        ORDER BY COALESCE(c.menit, 999) ASC, c.id ASC`,
     )
@@ -251,6 +253,11 @@ export function getKabar(batas = 50): Kabar[] {
     .all(batas) as Kabar[];
 }
 
+export function getJumlahKabar(): number {
+  const db = getDb();
+  return (db.prepare("SELECT COUNT(*) AS c FROM news").get() as { c: number }).c;
+}
+
 export function getGaleri(): Foto[] {
   const db = getDb();
   return db.prepare("SELECT * FROM gallery ORDER BY id DESC").all() as Foto[];
@@ -276,9 +283,12 @@ export function getStatistikPemain(): StatistikPemain[] {
   return db
     .prepare(
       `SELECT p.id, p.nama, p.nomor, p.posisi,
-        (SELECT COUNT(*) FROM goals g WHERE g.player_id = p.id) AS gol,
-        (SELECT COUNT(*) FROM cards c WHERE c.player_id = p.id AND c.warna = 'kuning') AS kuning,
-        (SELECT COUNT(*) FROM cards c WHERE c.player_id = p.id AND c.warna = 'merah') AS merah,
+        (SELECT COUNT(*) FROM goals g JOIN events e ON e.id = g.event_id
+          WHERE g.player_id = p.id AND e.jenis = 'pertandingan') AS gol,
+        (SELECT COUNT(*) FROM cards c JOIN events e ON e.id = c.event_id
+          WHERE c.player_id = p.id AND e.jenis = 'pertandingan' AND c.warna = 'kuning') AS kuning,
+        (SELECT COUNT(*) FROM cards c JOIN events e ON e.id = c.event_id
+          WHERE c.player_id = p.id AND e.jenis = 'pertandingan' AND c.warna = 'merah') AS merah,
         (SELECT COUNT(*) FROM attendance a WHERE a.player_id = p.id AND a.status = 'hadir') AS hadir,
         (SELECT COUNT(*) FROM attendance a WHERE a.player_id = p.id) AS tercatat
        FROM players p

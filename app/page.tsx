@@ -130,29 +130,33 @@ export default function Dasbor() {
       </div>
 
       <div className="grid items-start gap-3 lg:grid-cols-5">
-        <section className="card p-4 lg:col-span-2">
+        <section className="card border-ink bg-ink p-4 text-white lg:col-span-2">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="panel-judul">Sesi berikutnya</h3>
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50">
+              Sesi berikutnya
+            </h3>
             {sesiBerikutnya ? (
               <div className="flex items-center gap-1.5">
-                <span className="badge bg-brand-50 text-brand-700">
+                <span className="badge bg-brand-500/20 text-brand-200">
                   {sisaHari(sesiBerikutnya.tanggal)}
                 </span>
-                <span className="badge bg-shell text-muted">{LABEL_JENIS[sesiBerikutnya.jenis]}</span>
+                <span className="badge bg-white/10 text-white/70">
+                  {LABEL_JENIS[sesiBerikutnya.jenis]}
+                </span>
               </div>
             ) : null}
           </div>
 
           {sesiBerikutnya ? (
             <>
-              <p className="mt-3 text-xl font-semibold tracking-tight">
+              <p className="mt-3 text-xl font-semibold tracking-tight text-white">
                 {formatTanggal(sesiBerikutnya.tanggal)}
               </p>
-              <p className="mt-0.5 text-sm text-muted">
+              <p className="mt-1 text-sm text-white/60">
                 {formatJam(sesiBerikutnya.jam)} · {sesiBerikutnya.lokasi}
               </p>
               {sesiBerikutnya.jenis === "pertandingan" ? (
-                <p className="mt-2 inline-flex rounded-lg bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-800">
+                <p className="mt-2 inline-flex rounded-lg border border-white/15 px-2.5 py-1 text-xs font-medium text-white/80">
                   Lawan: {sesiBerikutnya.lawan || "belum ditentukan"}
                 </p>
               ) : null}
@@ -160,15 +164,21 @@ export default function Dasbor() {
                 <Link href={`/absensi/${sesiBerikutnya.id}`} className="btn flex-1">
                   Isi absensi
                 </Link>
-                <Link href={`/jadwal/${sesiBerikutnya.id}`} className="btn-kecil">
+                <Link
+                  href={`/jadwal/${sesiBerikutnya.id}`}
+                  className="btn-kecil border-white/20 bg-white/10 text-white active:bg-white/20"
+                >
                   Ubah
                 </Link>
               </div>
             </>
           ) : (
             <div className="mt-3">
-              <p className="text-sm text-muted">Belum ada sesi yang akan datang.</p>
-              <Link href="/jadwal" className="btn-kecil mt-3">
+              <p className="text-sm text-white/60">Belum ada sesi yang akan datang.</p>
+              <Link
+                href="/jadwal"
+                className="btn-kecil mt-3 border-white/20 bg-white/10 text-white active:bg-white/20"
+              >
                 <IkonPlus /> Tambah jadwal
               </Link>
             </div>
@@ -206,7 +216,7 @@ export default function Dasbor() {
           </dl>
 
           <div className="mt-4 space-y-2">
-            {sesiTercatat.slice(0, 3).map((s) => {
+            {sesiTercatat.slice(-3).reverse().map((s) => {
               const p = persen(s.hadir, s.tercatat);
               return (
                 <Link
@@ -241,18 +251,23 @@ export default function Dasbor() {
 
         {terakhir ? (
           <>
-            <div className="mt-3 flex items-center justify-between gap-4 rounded-xl bg-shell px-4 py-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{klub.nama}</p>
-                <p className="truncate text-sm text-muted">vs {terakhir.lawan || "lawan"}</p>
-                <p className="mt-0.5 text-xs text-muted">{formatTanggal(terakhir.tanggal)}</p>
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="angka text-3xl font-semibold">
-                  {terakhir.skor_kita} – {terakhir.skor_lawan}
+            <div className="mt-3 rounded-xl border border-line px-4 py-4">
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                <p className="min-w-0 truncate text-xs font-semibold text-right sm:text-sm">
+                  {klub.nama}
                 </p>
+                <p className="skor text-3xl">
+                  {terakhir.skor_kita}
+                  <span className="mx-1 text-muted">–</span>
+                  {terakhir.skor_lawan}
+                </p>
+                <p className="min-w-0 truncate text-xs font-semibold sm:text-sm">
+                  {terakhir.lawan || "lawan"}
+                </p>
+              </div>
+              <div className="mt-3 flex items-center justify-center gap-2">
                 <span
-                  className={`badge mt-1 ${
+                  className={`badge ${
                     (terakhir.skor_kita ?? 0) > (terakhir.skor_lawan ?? 0)
                       ? "bg-emerald-100 text-emerald-700"
                       : (terakhir.skor_kita ?? 0) === (terakhir.skor_lawan ?? 0)
@@ -266,6 +281,7 @@ export default function Dasbor() {
                       ? "Seri"
                       : "Kalah"}
                 </span>
+                <span className="text-xs text-muted">{formatTanggal(terakhir.tanggal)}</span>
               </div>
             </div>
 
@@ -354,26 +370,6 @@ export default function Dasbor() {
         )}
       </section>
 
-      <section className="card p-4">
-        <h3 className="panel-judul">Komposisi skuad</h3>
-        <div className="mt-3 space-y-2.5">
-          {DAFTAR_POSISI.map((pos) => {
-            const n = jumlahPosisi(pos);
-            return (
-              <div key={pos} className="flex items-center gap-3">
-                <span className="w-20 shrink-0 text-xs text-muted">{LABEL_POSISI[pos]}</span>
-                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
-                  <span
-                    className={`block h-full rounded-full ${WARNA_BATANG[pos]}`}
-                    style={{ width: `${persen(n, pemain.length || 1)}%` }}
-                  />
-                </span>
-                <span className="angka w-5 shrink-0 text-right text-xs font-semibold">{n}</span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
     </div>
   );
 }

@@ -18,9 +18,10 @@ function teks(nilai: FormDataEntryValue | null): string {
   return String(nilai ?? "").trim();
 }
 
-function angka(nilai: FormDataEntryValue | null): number {
-  const n = Number(teks(nilai));
-  return Number.isInteger(n) && n >= 0 && n <= 999 ? n : 0;
+function angka(nilai: FormDataEntryValue | null): number | null {
+  const s = teks(nilai);
+  const n = Number(s);
+  return Number.isInteger(n) && n >= 0 && n <= 999 ? n : null;
 }
 
 /** Kembali ke form yang sama, bawa pesan error dan isian yang tadi diketik. */
@@ -45,10 +46,20 @@ export async function simpanBaris(formData: FormData) {
   if (!tim) {
     kembaliKeForm(id, "Nama tim harus diisi", formData);
   }
-  if (menang + seri + kalah > jumlahMain) {
+  if (
+    jumlahMain === null ||
+    menang === null ||
+    seri === null ||
+    kalah === null ||
+    golMasuk === null ||
+    golBobol === null
+  ) {
+    kembaliKeForm(id, "Isi angka 0 sampai 999 di semua kolom", formData);
+  }
+  if (menang + seri + kalah !== jumlahMain) {
     kembaliKeForm(
       id,
-      "Jumlah menang, seri, dan kalah tidak boleh melebihi jumlah main",
+      "Jumlah menang, seri, dan kalah harus sama dengan jumlah main",
       formData,
     );
   }

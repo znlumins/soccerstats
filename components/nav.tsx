@@ -89,10 +89,6 @@ export function Nav() {
             </nav>
           </div>
         ))}
-
-        <p className="mt-auto px-3 pt-4 text-[10px] leading-relaxed text-muted">
-          Satu klub. Data tersimpan di server aplikasi.
-        </p>
       </aside>
 
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
