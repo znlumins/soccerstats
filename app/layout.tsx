@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Plus_Jakarta_Sans } from "next/font/google";
 import { getKlub } from "@/lib/data";
 import { Nav } from "@/components/nav";
@@ -24,6 +24,10 @@ const skor = Barlow_Condensed({
 export const metadata: Metadata = {
   title: `${NAMA_APLIKASI} — catatan tim sepak bola`,
   description: "Catatan skuad, jadwal, absensi, dan hasil pertandingan untuk klub amatir.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#ea580c",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
