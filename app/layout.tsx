@@ -59,13 +59,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </header>
 
-            <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-6 pt-4 md:px-8 md:pb-10 md:pt-6">
+            <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-4 md:px-8 md:pb-10 md:pt-6">
               {children}
             </main>
-
-            <footer className="mx-auto w-full max-w-5xl px-4 pb-24 pt-2 text-xs text-muted md:px-8 md:pb-8">
-              {klub.kota ? `${klub.nama} · ${klub.kota}` : klub.nama}
-            </footer>
           </div>
         </div>
       </body>
