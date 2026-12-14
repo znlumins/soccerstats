@@ -1,4 +1,4 @@
-# Klub Kita
+# Soccerstats
 
 Aplikasi web untuk mencatat kegiatan klub sepak bola amatir: skuad, jadwal latihan dan pertandingan, absensi pemain, hasil pertandingan, statistik, klasemen, kabar, galeri foto, dan info klub.
 
