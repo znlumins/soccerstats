@@ -3,9 +3,10 @@ import { StatCard } from "@/components/stat-card";
 import { IkonPanah } from "@/components/icons";
 import { LABEL_POSISI, getStatistikPemain } from "@/lib/data";
 import { persen } from "@/lib/format";
+import { NAMA_APLIKASI } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Statistik — Soccerstats" };
+export const metadata = { title: `Statistik — ${NAMA_APLIKASI}` };
 
 export default function HalamanStatistik() {
   const pemain = getStatistikPemain();

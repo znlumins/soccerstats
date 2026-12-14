@@ -1,3 +1,4 @@
+import { NAMA_APLIKASI } from "@/lib/app";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { IkonBola, IkonKembali } from "@/components/icons";
@@ -16,7 +17,7 @@ import { formatJam, formatTanggal } from "@/lib/format";
 import { simpanAbsensi } from "../actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Isi absensi — Soccerstats" };
+export const metadata = { title: `Isi absensi — ${NAMA_APLIKASI}` };
 
 const WARNA_TERPILIH: Record<StatusHadir, string> = {
   hadir: "peer-checked:border-emerald-500 peer-checked:bg-emerald-500 peer-checked:text-white",

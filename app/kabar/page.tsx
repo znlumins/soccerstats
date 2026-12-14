@@ -6,9 +6,10 @@ import { teksKabar } from "@/lib/bagikan";
 import { TombolBagikanWa } from "@/components/tombol-bagikan-wa";
 import { PesanBanner } from "@/components/pesan-banner";
 import { hapusKabar, tambahKabar } from "./actions";
+import { NAMA_APLIKASI } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Kabar — Soccerstats" };
+export const metadata = { title: `Kabar — ${NAMA_APLIKASI}` };
 
 export default async function HalamanKabar({
   searchParams,

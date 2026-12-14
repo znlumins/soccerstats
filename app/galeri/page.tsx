@@ -4,9 +4,10 @@ import { getGaleri } from "@/lib/data";
 import { formatTanggal } from "@/lib/format";
 import { PesanBanner } from "@/components/pesan-banner";
 import { hapusFoto, unggahFoto } from "./actions";
+import { NAMA_APLIKASI } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Galeri — Soccerstats" };
+export const metadata = { title: `Galeri — ${NAMA_APLIKASI}` };
 
 export default async function HalamanGaleri({
   searchParams,

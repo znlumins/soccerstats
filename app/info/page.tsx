@@ -7,9 +7,10 @@ import {
 } from "@/lib/data";
 import { PesanBanner } from "@/components/pesan-banner";
 import { simpanInfoKlub } from "./actions";
+import { NAMA_APLIKASI } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Info Klub — Soccerstats" };
+export const metadata = { title: `Info Klub — ${NAMA_APLIKASI}` };
 
 export default async function HalamanInfo({
   searchParams,

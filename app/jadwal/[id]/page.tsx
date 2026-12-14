@@ -9,9 +9,10 @@ import { teksSesi } from "@/lib/bagikan";
 import { PesanBanner } from "@/components/pesan-banner";
 import { TombolBagikanWa } from "@/components/tombol-bagikan-wa";
 import { hapusSesi, simpanSesi } from "../actions";
+import { NAMA_APLIKASI } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Ubah jadwal — Soccerstats" };
+export const metadata = { title: `Ubah jadwal — ${NAMA_APLIKASI}` };
 
 export default async function HalamanUbahSesi({
   params,

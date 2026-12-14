@@ -1,3 +1,4 @@
+import { NAMA_APLIKASI } from "@/lib/app";
 import Link from "next/link";
 import { IkonPanah } from "@/components/icons";
 import {
@@ -10,7 +11,7 @@ import { PesanBanner } from "@/components/pesan-banner";
 import { formatTanggal, hariIni, persen } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Absensi — Soccerstats" };
+export const metadata = { title: `Absensi — ${NAMA_APLIKASI}` };
 
 export default async function HalamanAbsensi({
   searchParams,

@@ -1,3 +1,4 @@
+import { NAMA_APLIKASI } from "@/lib/app";
 import Link from "next/link";
 import {
   IkonBola,
@@ -10,7 +11,7 @@ import {
 } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Menu lainnya — Soccerstats" };
+export const metadata = { title: `Menu lainnya — ${NAMA_APLIKASI}` };
 
 const MENU = [
   { href: "/pertandingan", label: "Pertandingan", ket: "Skor, gol, dan kartu", Ikon: IkonBola },

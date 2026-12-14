@@ -7,9 +7,10 @@ import { LABEL_POSISI, getRekapPerPemain, getSatuPemain } from "@/lib/data";
 import { formatTanggalPendek, umur } from "@/lib/format";
 import { PesanBanner } from "@/components/pesan-banner";
 import { hapusPemain, simpanPemain } from "../actions";
+import { NAMA_APLIKASI } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Ubah pemain — Soccerstats" };
+export const metadata = { title: `Ubah pemain — ${NAMA_APLIKASI}` };
 
 export default async function HalamanUbahPemain({
   params,

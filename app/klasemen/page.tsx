@@ -3,9 +3,10 @@ import { IkonPanah, IkonPlus } from "@/components/icons";
 import { getKlub, getKlasemen } from "@/lib/data";
 import { PesanBanner } from "@/components/pesan-banner";
 import { simpanBaris } from "./actions";
+import { NAMA_APLIKASI } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Klasemen — Soccerstats" };
+export const metadata = { title: `Klasemen — ${NAMA_APLIKASI}` };
 
 function hasil(tim: string, klub: string) {
   return tim.trim().toLowerCase() === klub.trim().toLowerCase();

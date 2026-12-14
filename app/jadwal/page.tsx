@@ -5,9 +5,10 @@ import { LABEL_JENIS, getSesiRingkas, type SesiRingkas } from "@/lib/data";
 import { formatJam, formatTanggal, hariIni } from "@/lib/format";
 import { PesanBanner } from "@/components/pesan-banner";
 import { simpanSesi } from "./actions";
+import { NAMA_APLIKASI } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Jadwal — Soccerstats" };
+export const metadata = { title: `Jadwal — ${NAMA_APLIKASI}` };
 
 function BarisSesi({ sesi }: { sesi: SesiRingkas }) {
   return (

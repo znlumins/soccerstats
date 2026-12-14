@@ -8,9 +8,10 @@ import { formatJam, formatTanggal } from "@/lib/format";
 import { teksRekapTanding } from "@/lib/bagikan";
 import { TombolBagikanWa } from "@/components/tombol-bagikan-wa";
 import { hapusGol, hapusKartu, simpanSkor, tambahGol, tambahKartu } from "../actions";
+import { NAMA_APLIKASI } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Detail pertandingan — Soccerstats" };
+export const metadata = { title: `Detail pertandingan — ${NAMA_APLIKASI}` };
 
 export default async function HalamanPertandinganDetail({
   params,

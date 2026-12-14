@@ -4,6 +4,7 @@ import { getKlub } from "@/lib/data";
 import { Nav } from "@/components/nav";
 import { formatTanggal, hariIni } from "@/lib/format";
 import "./globals.css";
+import { NAMA_APLIKASI } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ const skor = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "Soccerstats — catatan tim sepak bola",
+  title: `${NAMA_APLIKASI} — catatan tim sepak bola`,
   description: "Catatan skuad, jadwal, absensi, dan hasil pertandingan untuk klub amatir.",
 };
 

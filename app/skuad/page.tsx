@@ -5,9 +5,10 @@ import { IkonPanah, IkonPlus } from "@/components/icons";
 import { getPemain } from "@/lib/data";
 import { PesanBanner } from "@/components/pesan-banner";
 import { simpanPemain } from "./actions";
+import { NAMA_APLIKASI } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Skuad — Soccerstats" };
+export const metadata = { title: `Skuad — ${NAMA_APLIKASI}` };
 
 export default async function HalamanSkuad({
   searchParams,

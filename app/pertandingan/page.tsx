@@ -3,9 +3,10 @@ import { IkonPanah, IkonPlus } from "@/components/icons";
 import { getKlub, getPertandingan, getRekapTanding } from "@/lib/data";
 import { PesanBanner } from "@/components/pesan-banner";
 import { formatJam, formatTanggal } from "@/lib/format";
+import { NAMA_APLIKASI } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Pertandingan — Soccerstats" };
+export const metadata = { title: `Pertandingan — ${NAMA_APLIKASI}` };
 
 export default async function HalamanPertandingan({
   searchParams,

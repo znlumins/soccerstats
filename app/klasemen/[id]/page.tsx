@@ -5,9 +5,10 @@ import { IkonKembali } from "@/components/icons";
 import { getSatuKlasemen } from "@/lib/data";
 import { PesanBanner } from "@/components/pesan-banner";
 import { hapusBaris, simpanBaris } from "../actions";
+import { NAMA_APLIKASI } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Ubah klasemen — Soccerstats" };
+export const metadata = { title: `Ubah klasemen — ${NAMA_APLIKASI}` };
 
 type Isian = Partial<Record<
   "pesan" | "galat" | "tim" | "jumlah_main" | "menang" | "seri" | "kalah" | "gol_masuk" | "gol_bobol",
