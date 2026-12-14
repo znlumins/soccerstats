@@ -5,7 +5,7 @@ import { LABEL_POSISI, getStatistikPemain } from "@/lib/data";
 import { persen } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Statistik — Klub Kita" };
+export const metadata = { title: "Statistik — Soccerstats" };
 
 export default function HalamanStatistik() {
   const pemain = getStatistikPemain();

@@ -8,7 +8,7 @@ import { PesanBanner } from "@/components/pesan-banner";
 import { hapusKabar, tambahKabar } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Kabar — Klub Kita" };
+export const metadata = { title: "Kabar — Soccerstats" };
 
 export default async function HalamanKabar({
   searchParams,

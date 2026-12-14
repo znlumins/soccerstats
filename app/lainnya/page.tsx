@@ -10,7 +10,7 @@ import {
 } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Menu lainnya — Klub Kita" };
+export const metadata = { title: "Menu lainnya — Soccerstats" };
 
 const MENU = [
   { href: "/pertandingan", label: "Pertandingan", ket: "Skor, gol, dan kartu", Ikon: IkonBola },

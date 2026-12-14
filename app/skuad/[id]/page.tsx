@@ -9,7 +9,7 @@ import { PesanBanner } from "@/components/pesan-banner";
 import { hapusPemain, simpanPemain } from "../actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Ubah pemain — Klub Kita" };
+export const metadata = { title: "Ubah pemain — Soccerstats" };
 
 export default async function HalamanUbahPemain({
   params,

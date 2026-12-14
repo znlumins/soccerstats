@@ -9,7 +9,7 @@ import { PesanBanner } from "@/components/pesan-banner";
 import { simpanInfoKlub } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Info Klub — Klub Kita" };
+export const metadata = { title: "Info Klub — Soccerstats" };
 
 export default async function HalamanInfo({
   searchParams,

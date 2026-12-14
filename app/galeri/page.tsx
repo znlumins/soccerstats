@@ -6,7 +6,7 @@ import { PesanBanner } from "@/components/pesan-banner";
 import { hapusFoto, unggahFoto } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Galeri — Klub Kita" };
+export const metadata = { title: "Galeri — Soccerstats" };
 
 export default async function HalamanGaleri({
   searchParams,

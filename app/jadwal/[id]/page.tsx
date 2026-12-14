@@ -11,7 +11,7 @@ import { TombolBagikanWa } from "@/components/tombol-bagikan-wa";
 import { hapusSesi, simpanSesi } from "../actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Ubah jadwal — Klub Kita" };
+export const metadata = { title: "Ubah jadwal — Soccerstats" };
 
 export default async function HalamanUbahSesi({
   params,

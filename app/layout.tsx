@@ -21,7 +21,7 @@ const skor = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "Klub Kita — catatan tim sepak bola",
+  title: "Soccerstats — catatan tim sepak bola",
   description: "Catatan skuad, jadwal, absensi, dan hasil pertandingan untuk klub amatir.",
 };
 

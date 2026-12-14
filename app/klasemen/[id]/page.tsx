@@ -7,7 +7,7 @@ import { PesanBanner } from "@/components/pesan-banner";
 import { hapusBaris, simpanBaris } from "../actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Ubah klasemen — Klub Kita" };
+export const metadata = { title: "Ubah klasemen — Soccerstats" };
 
 type Isian = Partial<Record<
   "pesan" | "galat" | "tim" | "jumlah_main" | "menang" | "seri" | "kalah" | "gol_masuk" | "gol_bobol",

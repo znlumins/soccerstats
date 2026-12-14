@@ -5,7 +5,7 @@ import { PesanBanner } from "@/components/pesan-banner";
 import { formatJam, formatTanggal } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Pertandingan — Klub Kita" };
+export const metadata = { title: "Pertandingan — Soccerstats" };
 
 export default async function HalamanPertandingan({
   searchParams,

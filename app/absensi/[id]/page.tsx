@@ -16,7 +16,7 @@ import { formatJam, formatTanggal } from "@/lib/format";
 import { simpanAbsensi } from "../actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Isi absensi — Klub Kita" };
+export const metadata = { title: "Isi absensi — Soccerstats" };
 
 const WARNA_TERPILIH: Record<StatusHadir, string> = {
   hadir: "peer-checked:border-emerald-500 peer-checked:bg-emerald-500 peer-checked:text-white",

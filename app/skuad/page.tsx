@@ -7,7 +7,7 @@ import { PesanBanner } from "@/components/pesan-banner";
 import { simpanPemain } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Skuad — Klub Kita" };
+export const metadata = { title: "Skuad — Soccerstats" };
 
 export default async function HalamanSkuad({
   searchParams,

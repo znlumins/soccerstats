@@ -10,7 +10,7 @@ import { TombolBagikanWa } from "@/components/tombol-bagikan-wa";
 import { hapusGol, hapusKartu, simpanSkor, tambahGol, tambahKartu } from "../actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Detail pertandingan — Klub Kita" };
+export const metadata = { title: "Detail pertandingan — Soccerstats" };
 
 export default async function HalamanPertandinganDetail({
   params,

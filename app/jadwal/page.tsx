@@ -7,7 +7,7 @@ import { PesanBanner } from "@/components/pesan-banner";
 import { simpanSesi } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Jadwal — Klub Kita" };
+export const metadata = { title: "Jadwal — Soccerstats" };
 
 function BarisSesi({ sesi }: { sesi: SesiRingkas }) {
   return (

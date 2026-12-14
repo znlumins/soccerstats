@@ -5,7 +5,7 @@ import { PesanBanner } from "@/components/pesan-banner";
 import { simpanBaris } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Klasemen — Klub Kita" };
+export const metadata = { title: "Klasemen — Soccerstats" };
 
 function hasil(tim: string, klub: string) {
   return tim.trim().toLowerCase() === klub.trim().toLowerCase();
