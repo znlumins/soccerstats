@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { IkonPanah, IkonPlus } from "@/components/icons";
-import { getKlub, getPertandingan, getRekapTanding } from "@/lib/data";
+import { getDaftarMusim, getKlub, getPertandingan, getRekapTanding } from "@/lib/data";
+import { FilterMusim } from "@/components/filter-musim";
 import { PesanBanner } from "@/components/pesan-banner";
 import { formatJam, formatTanggal } from "@/lib/format";
 import { NAMA_APLIKASI } from "@/lib/app";
@@ -11,11 +12,13 @@ export const metadata = { title: `Pertandingan — ${NAMA_APLIKASI}` };
 export default async function HalamanPertandingan({
   searchParams,
 }: {
-  searchParams: Promise<{ pesan?: string; galat?: string }>;
+  searchParams: Promise<{ pesan?: string; galat?: string; musim?: string }>;
 }) {
-  const { pesan, galat } = await searchParams;
+  const { pesan, galat, musim } = await searchParams;
   const klub = getKlub();
-  const tanding = getPertandingan();
+  const semua = getPertandingan();
+  const daftarMusim = getDaftarMusim();
+  const tanding = musim ? semua.filter((t) => (t.musim || "") === musim) : semua;
   const rekap = getRekapTanding();
 
   return (
@@ -31,6 +34,8 @@ export default async function HalamanPertandingan({
       </div>
 
       <PesanBanner pesan={pesan} galat={galat} />
+
+      <FilterMusim musim={musim} daftarMusim={daftarMusim} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[

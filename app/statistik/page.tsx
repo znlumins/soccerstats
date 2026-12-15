@@ -28,9 +28,12 @@ export default function HalamanStatistik() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="judul-halaman">Statistik</h2>
-        <p className="subjudul">Dihitung dari catatan gol, kartu, dan absensi.</p>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="judul-halaman">Statistik</h2>
+          <p className="subjudul">Dihitung dari catatan gol, kartu, dan absensi.</p>
+        </div>
+        <a href="/api/ekspor" className="btn-kecil">Unduh CSV</a>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">

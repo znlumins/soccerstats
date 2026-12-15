@@ -117,7 +117,7 @@ export function Nav({
       <aside
         className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r border-line bg-white px-3 py-4 md:flex ${
           mounted ? "transition-[width] duration-200" : ""
-        } ${ringkas ? "w-[68px]" : "w-56"}`}
+        } ${ringkas ? "w-[4.25rem]" : "w-56"}`}
       >
         {/* Bagian atas: logo, tombol kecil/besar, dan info klub. */}
         <div className="shrink-0">

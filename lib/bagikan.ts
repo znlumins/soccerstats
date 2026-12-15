@@ -1,5 +1,5 @@
-import { LABEL_JENIS, type Gol, type Kabar, type Kartu, type Klub, type Sesi } from "./data";
-import { formatJam, formatTanggal } from "./format";
+import { LABEL_JENIS, type Gol, type Kabar, type Kartu, type Klub, type Sesi } from "./data.ts";
+import { formatJam, formatTanggal } from "./format.ts";
 
 /** Teks ajakan sesi untuk dibagikan ke WhatsApp. */
 export function teksSesi(sesi: Sesi, klub: Klub): string {

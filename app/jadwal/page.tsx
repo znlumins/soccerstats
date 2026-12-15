@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { FormSesi } from "@/components/form-sesi";
 import { IkonPanah, IkonPlus } from "@/components/icons";
-import { LABEL_JENIS, getSesiRingkas, type SesiRingkas } from "@/lib/data";
+import { LABEL_JENIS, getDaftarMusim, getSesiRingkas, type SesiRingkas } from "@/lib/data";
+import { FilterMusim } from "@/components/filter-musim";
 import { formatJam, formatTanggal, hariIni } from "@/lib/format";
 import { PesanBanner } from "@/components/pesan-banner";
 import { simpanSesi } from "./actions";
@@ -48,11 +49,13 @@ function BarisSesi({ sesi }: { sesi: SesiRingkas }) {
 export default async function HalamanJadwal({
   searchParams,
 }: {
-  searchParams: Promise<{ pesan?: string; galat?: string; lihat?: string }>;
+  searchParams: Promise<{ pesan?: string; galat?: string; lihat?: string; musim?: string }>;
 }) {
-  const { pesan, galat, lihat } = await searchParams;
+  const { pesan, galat, lihat, musim } = await searchParams;
   const tab = lihat === "lewat" ? "lewat" : "akan";
-  const semua = getSesiRingkas();
+  const semua0 = getSesiRingkas();
+  const daftarMusim = getDaftarMusim();
+  const semua = musim ? semua0.filter((s) => (s.musim || "") === musim) : semua0;
   const akanDatang = [...semua]
     .filter((s) => s.tanggal >= hariIni())
     .sort((a, b) => (a.tanggal + a.jam).localeCompare(b.tanggal + b.jam));
@@ -69,6 +72,8 @@ export default async function HalamanJadwal({
       </div>
 
       <PesanBanner pesan={pesan} galat={galat} />
+
+      <FilterMusim musim={musim} daftarMusim={daftarMusim} lihat={tab} />
 
       <details className="card p-4">
         <summary className="buka">

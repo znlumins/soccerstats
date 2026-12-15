@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Plus_Jakarta_Sans } from "next/font/google";
 import { getKlub } from "@/lib/data";
 import { Nav } from "@/components/nav";
+import { PwaRegister } from "@/components/pwa-register";
 import { formatTanggal, hariIni } from "@/lib/format";
 import "./globals.css";
 import { NAMA_APLIKASI } from "@/lib/app";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id" className={`${sans.variable} ${skor.variable}`}>
       <body>
+        <PwaRegister />
         <div className="flex min-h-screen">
           <Nav namaKlub={klub.nama} pelatih={klub.pelatih} tanggal={formatTanggal(hariIni())} />
           <div className="flex min-w-0 flex-1 flex-col">

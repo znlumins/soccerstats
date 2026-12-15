@@ -21,6 +21,19 @@ export function FormSesi({
         </select>
       </div>
 
+      <div>
+        <label className="label" htmlFor="musim">
+          Musim
+        </label>
+        <input
+          id="musim"
+          name="musim"
+          defaultValue={sesi?.musim ?? new Date().getFullYear().toString()}
+          placeholder="2026"
+          className="input"
+        />
+      </div>
+
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="tanggal">

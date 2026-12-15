@@ -47,6 +47,33 @@ export async function unggahFoto(formData: FormData) {
   redirect("/galeri?pesan=Foto+ditambahkan");
 }
 
+export async function tagFoto(formData: FormData) {
+  const galleryId = Number(String(formData.get("gallery_id") ?? "0"));
+  const playerId = Number(String(formData.get("player_id") ?? "0"));
+  if (galleryId > 0 && playerId > 0) {
+    const db = getDb();
+    db.prepare(
+      "INSERT OR IGNORE INTO gallery_tags (gallery_id, player_id) VALUES (?, ?)",
+    ).run(galleryId, playerId);
+  }
+  revalidatePath("/", "layout");
+  redirect("/galeri?pesan=Tag+pemain+ditambahkan");
+}
+
+export async function hapusTag(formData: FormData) {
+  const galleryId = Number(String(formData.get("gallery_id") ?? "0"));
+  const playerId = Number(String(formData.get("player_id") ?? "0"));
+  if (galleryId > 0 && playerId > 0) {
+    const db = getDb();
+    db.prepare("DELETE FROM gallery_tags WHERE gallery_id = ? AND player_id = ?").run(
+      galleryId,
+      playerId,
+    );
+  }
+  revalidatePath("/", "layout");
+  redirect("/galeri?pesan=Tag+pemain+dihapus");
+}
+
 export async function hapusFoto(formData: FormData) {
   const id = Number(String(formData.get("id") ?? "0"));
   if (id > 0) {

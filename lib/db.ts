@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
-import { tanggalRelatif } from "./format";
+import { tanggalRelatif } from "./format.ts";
 
 type DB = Database.Database;
 
@@ -93,9 +93,9 @@ CREATE TABLE IF NOT EXISTS standings (
 export function getDb(): DB {
   if (globalForDb.__klubDb) return globalForDb.__klubDb;
 
-  const folder = path.join(process.cwd(), "data");
-  fs.mkdirSync(folder, { recursive: true });
-  const db = new Database(path.join(folder, "klub.db"));
+  const berkasDb = process.env.DB_PATH || path.join(process.cwd(), "data", "klub.db");
+  fs.mkdirSync(path.dirname(berkasDb), { recursive: true });
+  const db = new Database(berkasDb);
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   db.exec(SKEMA);
@@ -117,6 +117,17 @@ function migrasi(db: DB) {
   if (!kolom("events").includes("catatan")) {
     db.exec("ALTER TABLE events ADD COLUMN catatan TEXT NOT NULL DEFAULT ''");
   }
+  if (!kolom("events").includes("musim")) {
+    db.exec("ALTER TABLE events ADD COLUMN musim TEXT NOT NULL DEFAULT ''");
+    db.exec("UPDATE events SET musim = substr(tanggal, 1, 4) WHERE musim = ''");
+  }
+  db.exec(
+    `CREATE TABLE IF NOT EXISTS gallery_tags (
+      gallery_id INTEGER NOT NULL REFERENCES gallery(id) ON DELETE CASCADE,
+      player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+      PRIMARY KEY (gallery_id, player_id)
+    )`,
+  );
 }
 
 const CONTOH_PEMAIN: [string, number, string, string, string][] = [

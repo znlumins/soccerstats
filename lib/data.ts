@@ -1,5 +1,5 @@
-import { getDb } from "./db";
-import { hariIni } from "./format";
+import { getDb } from "./db.ts";
+import { hariIni } from "./format.ts";
 
 export type Posisi = "kiper" | "bek" | "tengah" | "penyerang";
 
@@ -52,6 +52,7 @@ export type Sesi = {
   catatan: string;
   skor_kita: number | null;
   skor_lawan: number | null;
+  musim: string;
 };
 
 export type SesiRingkas = Sesi & { tercatat: number; hadir: number };
@@ -78,6 +79,7 @@ export type RekapKehadiran = {
 export type Kabar = { id: number; judul: string; isi: string; tanggal: string };
 
 export type Foto = { id: number; judul: string; berkas: string; tanggal: string };
+
 
 export type BarisKlasemen = {
   id: number;
@@ -137,14 +139,26 @@ export function getSatuPemain(id: number): Pemain | undefined {
 
 export function getSatuSesi(id: number): Sesi | undefined {
   const db = getDb();
-  return db.prepare("SELECT * FROM events WHERE id = ?").get(id) as Sesi | undefined;
+  return db
+    .prepare("SELECT *, COALESCE(NULLIF(musim, ''), substr(tanggal, 1, 4)) AS musim FROM events WHERE id = ?")
+    .get(id) as Sesi | undefined;
+}
+
+export function getDaftarMusim(): string[] {
+  const db = getDb();
+  const rows = db
+    .prepare(
+      "SELECT DISTINCT COALESCE(NULLIF(musim, ''), substr(tanggal, 1, 4)) AS musim FROM events ORDER BY musim DESC",
+    )
+    .all() as { musim: string }[];
+  return rows.map((r) => r.musim).filter(Boolean);
 }
 
 export function getSesiRingkas(): SesiRingkas[] {
   const db = getDb();
   return db
     .prepare(
-      `SELECT e.*,
+      `SELECT e.*, COALESCE(NULLIF(e.musim, ''), substr(e.tanggal, 1, 4)) AS musim,
         (SELECT COUNT(*) FROM attendance a WHERE a.event_id = e.id) AS tercatat,
         (SELECT COUNT(*) FROM attendance a WHERE a.event_id = e.id AND a.status = 'hadir') AS hadir
        FROM events e
@@ -163,7 +177,9 @@ export function getSesiBerikutnya(): Sesi | undefined {
 export function getPertandingan(): Sesi[] {
   const db = getDb();
   return db
-    .prepare("SELECT * FROM events WHERE jenis = 'pertandingan' ORDER BY tanggal DESC, jam DESC")
+    .prepare(
+      "SELECT *, COALESCE(NULLIF(musim, ''), substr(tanggal, 1, 4)) AS musim FROM events WHERE jenis = 'pertandingan' ORDER BY tanggal DESC, jam DESC",
+    )
     .all() as Sesi[];
 }
 
@@ -265,6 +281,15 @@ export function getGaleri(): Foto[] {
   return db.prepare("SELECT * FROM gallery ORDER BY id DESC").all() as Foto[];
 }
 
+export function getTagFoto(galleryId: number): { player_id: number; nama: string }[] {
+  const db = getDb();
+  return db
+    .prepare(
+      `SELECT t.player_id, p.nama FROM gallery_tags t JOIN players p ON p.id = t.player_id WHERE t.gallery_id = ? ORDER BY p.nama`,
+    )
+    .all(galleryId) as { player_id: number; nama: string }[];
+}
+
 export function getKlasemen(): BarisKlasemen[] {
   const db = getDb();
   return db
@@ -323,3 +348,4 @@ export function getRekapPerPemain(): RekapPemain[] {
     )
     .all() as RekapPemain[];
 }
+

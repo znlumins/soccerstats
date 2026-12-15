@@ -3,10 +3,12 @@ import Link from "next/link";
 import { IkonPanah } from "@/components/icons";
 import {
   LABEL_JENIS,
+  getDaftarMusim,
   getRekapKehadiran,
   getRekapPerPemain,
   getSesiRingkas,
 } from "@/lib/data";
+import { FilterMusim } from "@/components/filter-musim";
 import { PesanBanner } from "@/components/pesan-banner";
 import { formatTanggal, hariIni, persen } from "@/lib/format";
 
@@ -16,11 +18,13 @@ export const metadata = { title: `Absensi — ${NAMA_APLIKASI}` };
 export default async function HalamanAbsensi({
   searchParams,
 }: {
-  searchParams: Promise<{ pesan?: string; galat?: string; lihat?: string }>;
+  searchParams: Promise<{ pesan?: string; galat?: string; lihat?: string; musim?: string }>;
 }) {
-  const { pesan, galat, lihat } = await searchParams;
+  const { pesan, galat, lihat, musim } = await searchParams;
   const tab = lihat === "pemain" ? "pemain" : "sesi";
-  const sesi = getSesiRingkas();
+  const sesi0 = getSesiRingkas();
+  const daftarMusim = getDaftarMusim();
+  const sesi = musim ? sesi0.filter((s) => (s.musim || "") === musim) : sesi0;
   const rekap = getRekapKehadiran();
   const perPemain = getRekapPerPemain();
   const sesiTercatat = sesi.filter((s) => s.tercatat > 0);
@@ -38,6 +42,8 @@ export default async function HalamanAbsensi({
       </div>
 
       <PesanBanner pesan={pesan} galat={galat} />
+
+      <FilterMusim musim={musim} daftarMusim={daftarMusim} lihat={tab} />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="card p-4 sm:col-span-2">
