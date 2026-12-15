@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getDb } from "@/lib/db";
+import { getAksesDb } from "@/lib/akses-db";
 import { hariIni, tanggalValid } from "@/lib/format";
 
 function teks(nilai: FormDataEntryValue | null): string {
@@ -21,8 +21,11 @@ export async function tambahKabar(formData: FormData) {
     redirect("/kabar?galat=Tanggal+tidak+valid");
   }
 
-  const db = getDb();
-  db.prepare("INSERT INTO news (judul, isi, tanggal) VALUES (?, ?, ?)").run(judul, isi, tanggal);
+  await getAksesDb().jalankan("INSERT INTO news (judul, isi, tanggal) VALUES ($1, $2, $3)", [
+    judul,
+    isi,
+    tanggal,
+  ]);
 
   revalidatePath("/", "layout");
   redirect("/kabar?pesan=Kabar+ditambahkan");
@@ -31,8 +34,7 @@ export async function tambahKabar(formData: FormData) {
 export async function hapusKabar(formData: FormData) {
   const id = Number(teks(formData.get("id")) || 0);
   if (id > 0) {
-    const db = getDb();
-    db.prepare("DELETE FROM news WHERE id = ?").run(id);
+    await getAksesDb().jalankan("DELETE FROM news WHERE id = $1", [id]);
   }
   revalidatePath("/", "layout");
   redirect("/kabar?pesan=Kabar+dihapus");

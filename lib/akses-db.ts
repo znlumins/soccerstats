@@ -80,12 +80,29 @@ export function aksesSqlite(db: BetterSqlite3 = getDb()): AksesDb {
       db.exec(sql);
     },
     transaksi<T>(kerja: (db: AksesDb) => Mungkin<T>) {
-      const hasil = db.transaction(() => kerja(akses))();
-      if (hasil instanceof Promise) {
-        // better-sqlite3 sinkron; Promise di dalam transaksi tidak aman.
-        throw new Error("Transaksi SQLite tidak boleh berisi kode async.");
+      // better-sqlite3 sinkron, tapi kerja boleh async: hasilnya ditunggu
+      // sebelum COMMIT. Selama menunggu tidak ada I/O lain yang menyela.
+      db.exec("BEGIN");
+      try {
+        const hasil = kerja(akses);
+        if (hasil instanceof Promise) {
+          return hasil.then(
+            (nilai) => {
+              db.exec("COMMIT");
+              return nilai;
+            },
+            (galat) => {
+              db.exec("ROLLBACK");
+              throw galat;
+            },
+          );
+        }
+        db.exec("COMMIT");
+        return hasil as T;
+      } catch (galat) {
+        db.exec("ROLLBACK");
+        throw galat;
       }
-      return hasil as T;
     },
     tutup() {
       // Koneksi SQLite dipakai bersama lewat getDb(); jangan ditutup di sini.
@@ -99,9 +116,48 @@ export function aksesSqlite(db: BetterSqlite3 = getDb()): AksesDb {
  *
  * Dialek dipilih lewat env: DB_DIALEK=postgres memakai Postgres, selain itu SQLite.
  */
+let persiapanPostgres: Promise<void> | undefined;
+
+/** Postgres: pastikan skema dan seed siap sebelum query pertama. */
+function aksesPostgresSiap(): AksesDb {
+  const dasar = aksesPostgres();
+  if (!persiapanPostgres) {
+    persiapanPostgres = import("./skema-postgres.ts").then((m) => m.siapkanPostgres(dasar));
+  }
+  const siap = () => persiapanPostgres as Promise<void>;
+
+  return {
+    dialek: "postgres",
+    async semua<T>(sql: string, params?: Nilai[]) {
+      await siap();
+      return dasar.semua<T>(sql, params);
+    },
+    async satu<T>(sql: string, params?: Nilai[]) {
+      await siap();
+      return dasar.satu<T>(sql, params);
+    },
+    async jalankan(sql: string, params?: Nilai[]) {
+      await siap();
+      return dasar.jalankan(sql, params);
+    },
+    async eksekusi(sql: string) {
+      await siap();
+      return dasar.eksekusi(sql);
+    },
+    async transaksi<T>(kerja: (db: AksesDb) => Mungkin<T>) {
+      await siap();
+      return dasar.transaksi(kerja);
+    },
+    async tutup() {
+      await dasar.tutup();
+      persiapanPostgres = undefined;
+    },
+  };
+}
+
 export function getAksesDb(): AksesDb {
   if (process.env.DB_DIALEK === "postgres") {
-    return aksesPostgres();
+    return aksesPostgresSiap();
   }
   return aksesSqlite();
 }

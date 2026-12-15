@@ -5,7 +5,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getDb } from "@/lib/db";
+import { getAksesDb } from "@/lib/akses-db";
 import { hariIni } from "@/lib/format";
 
 const TIPE_FOTO: Record<string, string> = {
@@ -36,12 +36,11 @@ export async function unggahFoto(formData: FormData) {
   const berkas = `${Date.now()}-${randomUUID().slice(0, 8)}.${TIPE_FOTO[foto.type]}`;
   fs.writeFileSync(path.join(FOLDER(), berkas), Buffer.from(await foto.arrayBuffer()));
 
-  const db = getDb();
-  db.prepare("INSERT INTO gallery (judul, berkas, tanggal) VALUES (?, ?, ?)").run(
+  await getAksesDb().jalankan("INSERT INTO gallery (judul, berkas, tanggal) VALUES ($1, $2, $3)", [
     judul,
     berkas,
     hariIni(),
-  );
+  ]);
 
   revalidatePath("/", "layout");
   redirect("/galeri?pesan=Foto+ditambahkan");
@@ -51,10 +50,11 @@ export async function tagFoto(formData: FormData) {
   const galleryId = Number(String(formData.get("gallery_id") ?? "0"));
   const playerId = Number(String(formData.get("player_id") ?? "0"));
   if (galleryId > 0 && playerId > 0) {
-    const db = getDb();
-    db.prepare(
-      "INSERT OR IGNORE INTO gallery_tags (gallery_id, player_id) VALUES (?, ?)",
-    ).run(galleryId, playerId);
+    await getAksesDb().jalankan(
+      `INSERT INTO gallery_tags (gallery_id, player_id) VALUES ($1, $2)
+       ON CONFLICT (gallery_id, player_id) DO NOTHING`,
+      [galleryId, playerId],
+    );
   }
   revalidatePath("/", "layout");
   redirect("/galeri?pesan=Tag+pemain+ditambahkan");
@@ -64,10 +64,9 @@ export async function hapusTag(formData: FormData) {
   const galleryId = Number(String(formData.get("gallery_id") ?? "0"));
   const playerId = Number(String(formData.get("player_id") ?? "0"));
   if (galleryId > 0 && playerId > 0) {
-    const db = getDb();
-    db.prepare("DELETE FROM gallery_tags WHERE gallery_id = ? AND player_id = ?").run(
-      galleryId,
-      playerId,
+    await getAksesDb().jalankan(
+      "DELETE FROM gallery_tags WHERE gallery_id = $1 AND player_id = $2",
+      [galleryId, playerId],
     );
   }
   revalidatePath("/", "layout");
@@ -77,11 +76,9 @@ export async function hapusTag(formData: FormData) {
 export async function hapusFoto(formData: FormData) {
   const id = Number(String(formData.get("id") ?? "0"));
   if (id > 0) {
-    const db = getDb();
-    const foto = db.prepare("SELECT berkas FROM gallery WHERE id = ?").get(id) as
-      | { berkas: string }
-      | undefined;
-    db.prepare("DELETE FROM gallery WHERE id = ?").run(id);
+    const db = getAksesDb();
+    const foto = await db.satu<{ berkas: string }>("SELECT berkas FROM gallery WHERE id = $1", [id]);
+    await db.jalankan("DELETE FROM gallery WHERE id = $1", [id]);
     if (foto) {
       try {
         fs.unlinkSync(path.join(FOLDER(), foto.berkas));

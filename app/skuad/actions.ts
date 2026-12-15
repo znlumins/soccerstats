@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getDb } from "@/lib/db";
+import { getAksesDb } from "@/lib/akses-db";
 import { DAFTAR_POSISI } from "@/lib/data";
 import { tanggalValid } from "@/lib/format";
 
@@ -39,32 +39,33 @@ export async function simpanPemain(formData: FormData) {
     kembali("galat", "Tanggal lahir tidak valid");
   }
 
-  const db = getDb();
+  const db = getAksesDb();
   let idTersimpan = id;
   if (id > 0) {
-    const hasil = db
-      .prepare(
-        "UPDATE players SET nama = ?, nomor = ?, posisi = ?, tanggal_lahir = ?, telepon = ?, catatan = ? WHERE id = ?",
-      )
-      .run(nama, nomor, posisi, tanggalLahir, telepon, catatan, id);
+    const hasil = await db.jalankan(
+      `UPDATE players SET nama = $1, nomor = $2, posisi = $3, tanggal_lahir = $4,
+       telepon = $5, catatan = $6 WHERE id = $7`,
+      [nama, nomor, posisi, tanggalLahir, telepon, catatan, id],
+    );
     // Pemain bisa sudah dihapus dari tab lain; jangan arahkan ke halaman 404.
-    if (hasil.changes === 0) {
+    if (hasil.perubahan === 0) {
       revalidatePath("/", "layout");
       redirect(`/skuad?galat=${encodeURIComponent("Pemain ini sudah dihapus. Perubahan tidak disimpan.")}`);
     }
   } else {
-    const hasil = db
-      .prepare(
-        "INSERT INTO players (nama, nomor, posisi, tanggal_lahir, telepon, catatan) VALUES (?, ?, ?, ?, ?, ?)",
-      )
-      .run(nama, nomor, posisi, tanggalLahir, telepon, catatan);
-    idTersimpan = Number(hasil.lastInsertRowid);
+    const hasil = await db.jalankan(
+      `INSERT INTO players (nama, nomor, posisi, tanggal_lahir, telepon, catatan)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      [nama, nomor, posisi, tanggalLahir, telepon, catatan],
+    );
+    idTersimpan = hasil.id ?? 0;
   }
 
   // Nomor kembar tidak dilarang, hanya diberi catatan.
-  const kembar = db
-    .prepare("SELECT nama FROM players WHERE nomor = ? AND id <> ? LIMIT 1")
-    .get(nomor, idTersimpan) as { nama: string } | undefined;
+  const kembar = await db.satu<{ nama: string }>(
+    "SELECT nama FROM players WHERE nomor = $1 AND id <> $2 LIMIT 1",
+    [nomor, idTersimpan],
+  );
   const catatanNomor = kembar ? ` Nomor ${nomor} juga dipakai ${kembar.nama}.` : "";
 
   revalidatePath("/", "layout");
@@ -77,8 +78,7 @@ export async function simpanPemain(formData: FormData) {
 export async function hapusPemain(formData: FormData) {
   const id = Number(teks(formData.get("id")) || 0);
   if (id > 0) {
-    const db = getDb();
-    db.prepare("DELETE FROM players WHERE id = ?").run(id);
+    await getAksesDb().jalankan("DELETE FROM players WHERE id = $1", [id]);
   }
   revalidatePath("/", "layout");
   redirect("/skuad?pesan=Pemain+dihapus");

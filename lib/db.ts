@@ -91,6 +91,10 @@ CREATE TABLE IF NOT EXISTS standings (
 `;
 
 export function getDb(): DB {
+  if (process.env.DB_DIALEK === "postgres") {
+    // Mode Postgres aktif. Kode harus lewat getAksesDb(), bukan getDb().
+    throw new Error("Mode Postgres aktif: pakai getAksesDb() dari lib/akses-db.ts.");
+  }
   if (globalForDb.__klubDb) return globalForDb.__klubDb;
 
   const berkasDb = process.env.DB_PATH || path.join(process.cwd(), "data", "klub.db");

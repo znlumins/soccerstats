@@ -83,14 +83,14 @@ export default async function HalamanInfo({
         </p>
         <div className="flex flex-wrap gap-2">
           <a href="/api/cadangan" className="btn-kecil">
-            Unduh cadangan database (.db)
+            Unduh cadangan database
           </a>
           <a href="/api/ekspor" className="btn-kecil">
             Ekspor rekap pemain (.csv)
           </a>
         </div>
         <p className="text-xs text-muted">
-          Simpan berkas cadangan di luar folder aplikasi, lalu ganti isi data/klub.db bila perlu.
+          Simpan berkas cadangan di luar folder aplikasi. Isinya JSON saat aplikasi memakai Postgres, dan berkas .db saat memakai SQLite.
         </p>
       </section>
 

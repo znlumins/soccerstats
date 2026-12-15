@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getDb } from "@/lib/db";
+import { getAksesDb } from "@/lib/akses-db";
 import { tanggalValid } from "@/lib/format";
 
 function teks(nilai: FormDataEntryValue | null): string {
@@ -28,32 +28,32 @@ export async function simpanSesi(formData: FormData) {
     redirect(id > 0 ? `/jadwal/${id}?${query}` : `/jadwal?${query}`);
   }
 
-  const db = getDb();
+  const db = getAksesDb();
 
   if (id > 0) {
     // Semua perubahan satu sesi disimpan sekaligus atau tidak sama sekali.
-    const ubah = db.transaction((): boolean => {
-      const lama = db.prepare("SELECT jenis FROM events WHERE id = ?").get(id) as
-        | { jenis: string }
-        | undefined;
+    const berhasil = await db.transaksi(async (tx) => {
+      const lama = await tx.satu<{ jenis: string }>("SELECT jenis FROM events WHERE id = $1", [id]);
       // Sesi bisa sudah dihapus dari tab lain; jangan arahkan ke halaman 404.
       if (!lama) return false;
 
       // Pertandingan yang diubah jadi latihan: skor, gol, dan kartunya ikut dibuang
       // supaya tidak tersangkut di statistik tanpa halaman untuk menghapusnya.
       if (lama.jenis === "pertandingan" && jenis === "latihan") {
-        db.prepare("DELETE FROM goals WHERE event_id = ?").run(id);
-        db.prepare("DELETE FROM cards WHERE event_id = ?").run(id);
-        db.prepare("UPDATE events SET skor_kita = NULL, skor_lawan = NULL WHERE id = ?").run(id);
+        await tx.jalankan("DELETE FROM goals WHERE event_id = $1", [id]);
+        await tx.jalankan("DELETE FROM cards WHERE event_id = $1", [id]);
+        await tx.jalankan("UPDATE events SET skor_kita = NULL, skor_lawan = NULL WHERE id = $1", [id]);
       }
 
-      db.prepare(
-        "UPDATE events SET jenis = ?, tanggal = ?, jam = ?, lokasi = ?, lawan = ?, catatan = ?, musim = ? WHERE id = ?",
-      ).run(jenis, tanggal, jam, lokasi, lawan, catatan, musim, id);
+      await tx.jalankan(
+        `UPDATE events SET jenis = $1, tanggal = $2, jam = $3, lokasi = $4,
+         lawan = $5, catatan = $6, musim = $7 WHERE id = $8`,
+        [jenis, tanggal, jam, lokasi, lawan, catatan, musim, id],
+      );
       return true;
     });
 
-    if (!ubah()) {
+    if (!berhasil) {
       revalidatePath("/", "layout");
       redirect(`/jadwal?galat=${encodeURIComponent("Sesi ini sudah dihapus. Perubahan tidak disimpan.")}`);
     }
@@ -61,9 +61,10 @@ export async function simpanSesi(formData: FormData) {
     redirect(`/jadwal/${id}?pesan=Jadwal+disimpan`);
   }
 
-  db.prepare(
-    "INSERT INTO events (jenis, tanggal, jam, lokasi, lawan, catatan, musim) VALUES (?, ?, ?, ?, ?, ?, ?)",
-  ).run(jenis, tanggal, jam, lokasi, lawan, catatan, musim);
+  await db.jalankan(
+    "INSERT INTO events (jenis, tanggal, jam, lokasi, lawan, catatan, musim) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+    [jenis, tanggal, jam, lokasi, lawan, catatan, musim],
+  );
 
   revalidatePath("/", "layout");
   redirect("/jadwal?pesan=Jadwal+baru+ditambahkan");
@@ -72,8 +73,7 @@ export async function simpanSesi(formData: FormData) {
 export async function hapusSesi(formData: FormData) {
   const id = Number(teks(formData.get("id")) || 0);
   if (id > 0) {
-    const db = getDb();
-    db.prepare("DELETE FROM events WHERE id = ?").run(id);
+    await getAksesDb().jalankan("DELETE FROM events WHERE id = $1", [id]);
   }
   revalidatePath("/", "layout");
   redirect("/jadwal?pesan=Sesi+dihapus");

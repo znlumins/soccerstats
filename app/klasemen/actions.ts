@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getDb } from "@/lib/db";
+import { getAksesDb } from "@/lib/akses-db";
 
 const KOLOM = [
   "tim",
@@ -66,16 +66,15 @@ export async function simpanBaris(formData: FormData) {
     );
   }
 
-  const db = getDb();
+  const db = getAksesDb();
   if (id > 0) {
-    const hasil = db
-      .prepare(
-        `UPDATE standings SET tim = ?, jumlah_main = ?, menang = ?, seri = ?, kalah = ?,
-        gol_masuk = ?, gol_bobol = ? WHERE id = ?`,
-      )
-      .run(tim, jumlahMain, menang, seri, kalah, golMasuk, golBobol, id);
+    const hasil = await db.jalankan(
+      `UPDATE standings SET tim = $1, jumlah_main = $2, menang = $3, seri = $4,
+       kalah = $5, gol_masuk = $6, gol_bobol = $7 WHERE id = $8`,
+      [tim, jumlahMain, menang, seri, kalah, golMasuk, golBobol, id],
+    );
     // Baris bisa sudah dihapus di tab lain; jangan arahkan ke halaman 404.
-    if (hasil.changes === 0) {
+    if (hasil.perubahan === 0) {
       revalidatePath("/", "layout");
       redirect(
         `/klasemen?galat=${encodeURIComponent("Baris klasemen ini sudah dihapus. Perubahan tidak disimpan.")}`,
@@ -85,10 +84,11 @@ export async function simpanBaris(formData: FormData) {
     redirect(`/klasemen/${id}?pesan=Baris+klasemen+disimpan`);
   }
 
-  db.prepare(
+  await db.jalankan(
     `INSERT INTO standings (tim, jumlah_main, menang, seri, kalah, gol_masuk, gol_bobol)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-  ).run(tim, jumlahMain, menang, seri, kalah, golMasuk, golBobol);
+     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+    [tim, jumlahMain, menang, seri, kalah, golMasuk, golBobol],
+  );
 
   revalidatePath("/", "layout");
   redirect("/klasemen?pesan=Tim+ditambahkan+ke+klasemen");
@@ -97,8 +97,7 @@ export async function simpanBaris(formData: FormData) {
 export async function hapusBaris(formData: FormData) {
   const id = Number(teks(formData.get("id")) || 0);
   if (id > 0) {
-    const db = getDb();
-    db.prepare("DELETE FROM standings WHERE id = ?").run(id);
+    await getAksesDb().jalankan("DELETE FROM standings WHERE id = $1", [id]);
   }
   revalidatePath("/", "layout");
   redirect("/klasemen?pesan=Tim+dihapus+dari+klasemen");

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getDb } from "@/lib/db";
+import { getAksesDb } from "@/lib/akses-db";
 import { DAFTAR_STATUS, type StatusHadir } from "@/lib/data";
 
 export async function simpanAbsensi(formData: FormData) {
@@ -11,28 +11,25 @@ export async function simpanAbsensi(formData: FormData) {
     redirect("/absensi?galat=Sesi+tidak+ditemukan");
   }
 
-  const db = getDb();
-  const sesi = db.prepare("SELECT id FROM events WHERE id = ?").get(eventId) as
-    | { id: number }
-    | undefined;
+  const db = getAksesDb();
+  const sesi = await db.satu<{ id: number }>("SELECT id FROM events WHERE id = $1", [eventId]);
   if (!sesi) {
     redirect("/absensi?galat=Sesi+tidak+ditemukan");
   }
 
-  const pemain = db.prepare("SELECT id FROM players").all() as { id: number }[];
-  const simpan = db.prepare(
-    `INSERT INTO attendance (event_id, player_id, status) VALUES (?, ?, ?)
-     ON CONFLICT(event_id, player_id) DO UPDATE SET status = excluded.status`,
-  );
+  const pemain = await db.semua<{ id: number }>("SELECT id FROM players");
 
-  const jalankan = db.transaction(() => {
+  await db.transaksi(async (tx) => {
     for (const p of pemain) {
       const nilai = String(formData.get(`p${p.id}`) ?? "");
       if (!DAFTAR_STATUS.includes(nilai as StatusHadir)) continue;
-      simpan.run(eventId, p.id, nilai);
+      await tx.jalankan(
+        `INSERT INTO attendance (event_id, player_id, status) VALUES ($1, $2, $3)
+         ON CONFLICT (event_id, player_id) DO UPDATE SET status = excluded.status`,
+        [eventId, p.id, nilai],
+      );
     }
   });
-  jalankan();
 
   revalidatePath("/", "layout");
   redirect(`/absensi/${eventId}?pesan=Absensi+tersimpan`);
