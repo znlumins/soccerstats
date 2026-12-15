@@ -18,12 +18,12 @@ export default async function HalamanInfo({
   searchParams: Promise<{ pesan?: string; galat?: string }>;
 }) {
   const { pesan, galat } = await searchParams;
-  const klub = getKlub();
+  const klub = await getKlub();
   const jumlah = {
-    pemain: getPemain().length,
-    sesi: getSesiRingkas().length,
-    kabar: getJumlahKabar(),
-    foto: getGaleri().length,
+    pemain: (await getPemain()).length,
+    sesi: (await getSesiRingkas()).length,
+    kabar: await getJumlahKabar(),
+    foto: (await getGaleri()).length,
   };
 
   return (

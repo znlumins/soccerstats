@@ -15,8 +15,10 @@ export default async function HalamanGaleri({
   searchParams: Promise<{ pesan?: string; galat?: string }>;
 }) {
   const { pesan, galat } = await searchParams;
-  const foto = getGaleri();
-  const pemain = getPemain();
+  const foto = await getGaleri();
+  const pemain = await getPemain();
+  // Tag diambil sekali untuk semua foto, bukan di dalam render.
+  const tagPerFoto = await Promise.all(foto.map((f) => getTagFoto(f.id)));
 
   return (
     <div className="space-y-4">
@@ -69,8 +71,8 @@ export default async function HalamanGaleri({
         </p>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {foto.map((f) => {
-            const tag = getTagFoto(f.id);
+          {foto.map((f, i) => {
+            const tag = tagPerFoto[i] ?? [];
             const belumTag = pemain.filter((p) => !tag.some((t) => t.player_id === p.id));
             return (
               <figure key={f.id} className="card overflow-hidden">

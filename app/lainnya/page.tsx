@@ -22,7 +22,7 @@ const MENU = [
   { href: "/info", label: "Info Klub", ket: "Nama klub dan pelatih", Ikon: IkonInfo },
 ];
 
-export default function HalamanLainnya() {
+export default async function HalamanLainnya() {
   return (
     <div className="space-y-4">
       <div>

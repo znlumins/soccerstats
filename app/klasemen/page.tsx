@@ -39,8 +39,8 @@ export default async function HalamanKlasemen({
     const nilai = sp[nama as keyof Isian];
     return typeof nilai === "string" ? nilai : undefined;
   };
-  const klub = getKlub();
-  const baris = getKlasemen();
+  const klub = await getKlub();
+  const baris = await getKlasemen();
 
   return (
     <div className="space-y-4">

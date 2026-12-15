@@ -13,7 +13,7 @@ export async function simpanInfoKlub(formData: FormData) {
     redirect("/info?galat=Nama+klub+dan+nama+pelatih+harus+diisi");
   }
 
-  simpanKlub({ id: 1, nama, pelatih, kota });
+  await simpanKlub({ id: 1, nama, pelatih, kota });
   revalidatePath("/", "layout");
   redirect("/info?pesan=Info+klub+disimpan");
 }

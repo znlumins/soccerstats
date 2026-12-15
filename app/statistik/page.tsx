@@ -8,8 +8,8 @@ import { NAMA_APLIKASI } from "@/lib/app";
 export const dynamic = "force-dynamic";
 export const metadata = { title: `Statistik — ${NAMA_APLIKASI}` };
 
-export default function HalamanStatistik() {
-  const pemain = getStatistikPemain();
+export default async function HalamanStatistik() {
+  const pemain = await getStatistikPemain();
   const totalGol = pemain.reduce((n, p) => n + p.gol, 0);
   const totalKuning = pemain.reduce((n, p) => n + p.kuning, 0);
   const totalMerah = pemain.reduce((n, p) => n + p.merah, 0);

@@ -22,11 +22,11 @@ export default async function HalamanAbsensi({
 }) {
   const { pesan, galat, lihat, musim } = await searchParams;
   const tab = lihat === "pemain" ? "pemain" : "sesi";
-  const sesi0 = getSesiRingkas();
-  const daftarMusim = getDaftarMusim();
+  const sesi0 = await getSesiRingkas();
+  const daftarMusim = await getDaftarMusim();
   const sesi = musim ? sesi0.filter((s) => (s.musim || "") === musim) : sesi0;
-  const rekap = getRekapKehadiran();
-  const perPemain = getRekapPerPemain();
+  const rekap = await getRekapKehadiran();
+  const perPemain = await getRekapPerPemain();
   const sesiTercatat = sesi.filter((s) => s.tercatat > 0);
   const belumTercatat = sesi.filter((s) => s.tercatat === 0);
   const persenTim = persen(rekap.hadir, rekap.total);

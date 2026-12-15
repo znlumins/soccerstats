@@ -130,7 +130,7 @@ function migrasi(db: DB) {
   );
 }
 
-const CONTOH_PEMAIN: [string, number, string, string, string][] = [
+export const CONTOH_PEMAIN: [string, number, string, string, string][] = [
   ["Rizky Pratama", 1, "kiper", "2004-03-12", "0812-3456-7801"],
   ["Bagas Saputra", 12, "kiper", "2006-08-04", "0813-2211-0044"],
   ["Doni Kurniawan", 4, "bek", "2005-01-27", "0857-1122-8890"],

@@ -39,20 +39,20 @@ function sisaHari(tanggal: string) {
   return `${selisih} hari lagi`;
 }
 
-export default function Dasbor() {
-  const klub = getKlub();
-  const pemain = getPemain();
-  const sesiBerikutnya = getSesiBerikutnya();
-  const kehadiran = getRekapKehadiran();
-  const tanding = getRekapTanding();
-  const terakhir = getPertandinganTerakhir();
-  const golTerakhir = terakhir ? getGol(terakhir.id) : [];
-  const kartuTerakhir = terakhir ? getKartu(terakhir.id) : [];
-  const kabar = getKabar(2);
+export default async function Dasbor() {
+  const klub = await getKlub();
+  const pemain = await getPemain();
+  const sesiBerikutnya = await getSesiBerikutnya();
+  const kehadiran = await getRekapKehadiran();
+  const tanding = await getRekapTanding();
+  const terakhir = await getPertandinganTerakhir();
+  const golTerakhir = terakhir ? await getGol(terakhir.id) : [];
+  const kartuTerakhir = terakhir ? await getKartu(terakhir.id) : [];
+  const kabar = await getKabar(2);
 
   const persenHadir = persen(kehadiran.hadir, kehadiran.total);
   // getSesiRingkas() mengurutkan dari yang terbaru, jadi balik untuk grafik kiri-ke-kanan.
-  const sesiTercatat = getSesiRingkas().filter((s) => s.tercatat > 0).reverse();
+  const sesiTercatat = (await getSesiRingkas()).filter((s) => s.tercatat > 0).reverse();
   const hasilTanding = `${tanding.menang}–${tanding.seri}–${tanding.kalah}`;
 
   const jumlahPosisi = (posisi: Posisi) => pemain.filter((p) => p.posisi === posisi).length;

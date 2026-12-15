@@ -22,10 +22,10 @@ export default async function HalamanUbahPemain({
   const { id } = await params;
   const { pesan, galat } = await searchParams;
   const pemainId = Number(id);
-  const pemain = Number.isFinite(pemainId) ? getSatuPemain(pemainId) : undefined;
+  const pemain = Number.isFinite(pemainId) ? await getSatuPemain(pemainId) : undefined;
   if (!pemain) notFound();
 
-  const rekap = getRekapPerPemain().find((r) => r.id === pemain.id);
+  const rekap = (await getRekapPerPemain()).find((r) => r.id === pemain.id);
   const usia = umur(pemain.tanggal_lahir);
   const nomorTelepon = pemain.telepon.replace(/[^0-9+]/g, "");
   const nomorWa = nomorTelepon.replace(/^\+/, "").replace(/^0/, "62");

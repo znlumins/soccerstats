@@ -53,8 +53,8 @@ export default async function HalamanJadwal({
 }) {
   const { pesan, galat, lihat, musim } = await searchParams;
   const tab = lihat === "lewat" ? "lewat" : "akan";
-  const semua0 = getSesiRingkas();
-  const daftarMusim = getDaftarMusim();
+  const semua0 = await getSesiRingkas();
+  const daftarMusim = await getDaftarMusim();
   const semua = musim ? semua0.filter((s) => (s.musim || "") === musim) : semua0;
   const akanDatang = [...semua]
     .filter((s) => s.tanggal >= hariIni())

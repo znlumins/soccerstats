@@ -23,13 +23,13 @@ export default async function HalamanPertandinganDetail({
   const { id } = await params;
   const { pesan, galat } = await searchParams;
   const eventId = Number(id);
-  const laga = Number.isFinite(eventId) ? getSatuSesi(eventId) : undefined;
+  const laga = Number.isFinite(eventId) ? await getSatuSesi(eventId) : undefined;
   if (!laga || laga.jenis !== "pertandingan") notFound();
 
-  const klub = getKlub();
-  const pemain = getPemain();
-  const gol = getGol(laga.id);
-  const kartu = getKartu(laga.id);
+  const klub = await getKlub();
+  const pemain = await getPemain();
+  const gol = await getGol(laga.id);
+  const kartu = await getKartu(laga.id);
   const selesai = laga.skor_kita !== null && laga.skor_lawan !== null;
   const menang = selesai && (laga.skor_kita ?? 0) > (laga.skor_lawan ?? 0);
   const seri = selesai && laga.skor_kita === laga.skor_lawan;

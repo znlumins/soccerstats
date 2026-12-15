@@ -16,7 +16,7 @@ export default async function HalamanSkuad({
   searchParams: Promise<{ pesan?: string; galat?: string }>;
 }) {
   const { pesan, galat } = await searchParams;
-  const pemain = getPemain();
+  const pemain = await getPemain();
 
   return (
     <div className="space-y-4">

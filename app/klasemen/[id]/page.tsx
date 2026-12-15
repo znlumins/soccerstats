@@ -29,7 +29,7 @@ export default async function HalamanUbahKlasemen({
   const { id } = await params;
   const sp = await searchParams;
   const barisId = Number(id);
-  const baris = Number.isFinite(barisId) ? getSatuKlasemen(barisId) : undefined;
+  const baris = Number.isFinite(barisId) ? await getSatuKlasemen(barisId) : undefined;
   if (!baris) notFound();
 
   const pesan = satu(sp.pesan);

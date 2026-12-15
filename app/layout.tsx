@@ -31,8 +31,8 @@ export const viewport: Viewport = {
   themeColor: "#ea580c",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const klub = getKlub();
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const klub = await getKlub();
 
   return (
     <html lang="id" className={`${sans.variable} ${skor.variable}`}>

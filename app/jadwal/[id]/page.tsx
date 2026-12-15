@@ -24,13 +24,13 @@ export default async function HalamanUbahSesi({
   const { id } = await params;
   const { pesan, galat } = await searchParams;
   const sesiId = Number(id);
-  const sesi = Number.isFinite(sesiId) ? getSatuSesi(sesiId) : undefined;
+  const sesi = Number.isFinite(sesiId) ? await getSatuSesi(sesiId) : undefined;
   if (!sesi) notFound();
 
-  const klub = getKlub();
-  const jumlahAbsen = Object.keys(getAbsensi(sesi.id)).length;
-  const jumlahGol = sesi.jenis === "pertandingan" ? getGol(sesi.id).length : 0;
-  const jumlahKartu = sesi.jenis === "pertandingan" ? getKartu(sesi.id).length : 0;
+  const klub = await getKlub();
+  const jumlahAbsen = Object.keys(await getAbsensi(sesi.id)).length;
+  const jumlahGol = sesi.jenis === "pertandingan" ? (await getGol(sesi.id)).length : 0;
+  const jumlahKartu = sesi.jenis === "pertandingan" ? (await getKartu(sesi.id)).length : 0;
 
   return (
     <div className="space-y-4">

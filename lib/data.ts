@@ -1,4 +1,4 @@
-import { getDb } from "./db.ts";
+import { getAksesDb } from "./akses-db.ts";
 import { hariIni } from "./format.ts";
 
 export type Posisi = "kiper" | "bek" | "tengah" | "penyerang";
@@ -121,231 +121,190 @@ export type RekapTanding = {
   selisih: number;
 };
 
-export function getKlub(): Klub {
-  const db = getDb();
-  const klub = db.prepare("SELECT * FROM club WHERE id = 1").get() as Klub | undefined;
+export async function getKlub(): Promise<Klub> {
+  const klub = await getAksesDb().satu<Klub>("SELECT * FROM club WHERE id = $1", [1]);
   return klub ?? { id: 1, nama: "Klub Saya", pelatih: "-", kota: "-" };
 }
 
-export function getPemain(): Pemain[] {
-  const db = getDb();
-  return db.prepare("SELECT * FROM players ORDER BY nomor ASC, nama ASC").all() as Pemain[];
+export async function getPemain(): Promise<Pemain[]> {
+  return getAksesDb().semua<Pemain>("SELECT * FROM players ORDER BY nomor ASC, nama ASC");
 }
 
-export function getSatuPemain(id: number): Pemain | undefined {
-  const db = getDb();
-  return db.prepare("SELECT * FROM players WHERE id = ?").get(id) as Pemain | undefined;
+export async function getSatuPemain(id: number): Promise<Pemain | undefined> {
+  return getAksesDb().satu<Pemain>("SELECT * FROM players WHERE id = $1", [id]);
 }
 
-export function getSatuSesi(id: number): Sesi | undefined {
-  const db = getDb();
-  return db
-    .prepare("SELECT *, COALESCE(NULLIF(musim, ''), substr(tanggal, 1, 4)) AS musim FROM events WHERE id = ?")
-    .get(id) as Sesi | undefined;
+export async function getSatuSesi(id: number): Promise<Sesi | undefined> {
+  return getAksesDb().satu<Sesi>(
+    "SELECT *, COALESCE(NULLIF(musim, ''), substr(tanggal, 1, 4)) AS musim FROM events WHERE id = $1",
+    [id],
+  );
 }
 
-export function getDaftarMusim(): string[] {
-  const db = getDb();
-  const rows = db
-    .prepare(
-      "SELECT DISTINCT COALESCE(NULLIF(musim, ''), substr(tanggal, 1, 4)) AS musim FROM events ORDER BY musim DESC",
-    )
-    .all() as { musim: string }[];
+export async function getDaftarMusim(): Promise<string[]> {
+  const rows = await getAksesDb().semua<{ musim: string }>(
+    "SELECT DISTINCT COALESCE(NULLIF(musim, ''), substr(tanggal, 1, 4)) AS musim FROM events ORDER BY musim DESC",
+  );
   return rows.map((r) => r.musim).filter(Boolean);
 }
 
-export function getSesiRingkas(): SesiRingkas[] {
-  const db = getDb();
-  return db
-    .prepare(
-      `SELECT e.*, COALESCE(NULLIF(e.musim, ''), substr(e.tanggal, 1, 4)) AS musim,
-        (SELECT COUNT(*) FROM attendance a WHERE a.event_id = e.id) AS tercatat,
-        (SELECT COUNT(*) FROM attendance a WHERE a.event_id = e.id AND a.status = 'hadir') AS hadir
-       FROM events e
-       ORDER BY e.tanggal DESC, e.jam DESC`,
-    )
-    .all() as SesiRingkas[];
+export async function getSesiRingkas(): Promise<SesiRingkas[]> {
+  return getAksesDb().semua<SesiRingkas>(
+    `SELECT e.*, COALESCE(NULLIF(e.musim, ''), substr(e.tanggal, 1, 4)) AS musim,
+      (SELECT COUNT(*) FROM attendance a WHERE a.event_id = e.id) AS tercatat,
+      (SELECT COUNT(*) FROM attendance a WHERE a.event_id = e.id AND a.status = 'hadir') AS hadir
+     FROM events e
+     ORDER BY e.tanggal DESC, e.jam DESC`,
+  );
 }
 
-export function getSesiBerikutnya(): Sesi | undefined {
-  const db = getDb();
-  return db
-    .prepare("SELECT * FROM events WHERE tanggal >= ? ORDER BY tanggal ASC, jam ASC LIMIT 1")
-    .get(hariIni()) as Sesi | undefined;
+export async function getSesiBerikutnya(): Promise<Sesi | undefined> {
+  return getAksesDb().satu<Sesi>(
+    "SELECT * FROM events WHERE tanggal >= $1 ORDER BY tanggal ASC, jam ASC LIMIT 1",
+    [hariIni()],
+  );
 }
 
-export function getPertandingan(): Sesi[] {
-  const db = getDb();
-  return db
-    .prepare(
-      "SELECT *, COALESCE(NULLIF(musim, ''), substr(tanggal, 1, 4)) AS musim FROM events WHERE jenis = 'pertandingan' ORDER BY tanggal DESC, jam DESC",
-    )
-    .all() as Sesi[];
+export async function getPertandingan(): Promise<Sesi[]> {
+  return getAksesDb().semua<Sesi>(
+    "SELECT *, COALESCE(NULLIF(musim, ''), substr(tanggal, 1, 4)) AS musim FROM events WHERE jenis = 'pertandingan' ORDER BY tanggal DESC, jam DESC",
+  );
 }
 
-export function getPertandinganTerakhir(): Sesi | undefined {
-  const db = getDb();
-  return db
-    .prepare(
-      `SELECT * FROM events
-       WHERE jenis = 'pertandingan' AND skor_kita IS NOT NULL AND skor_lawan IS NOT NULL
-       ORDER BY tanggal DESC, jam DESC LIMIT 1`,
-    )
-    .get() as Sesi | undefined;
+export async function getPertandinganTerakhir(): Promise<Sesi | undefined> {
+  return getAksesDb().satu<Sesi>(
+    `SELECT * FROM events
+     WHERE jenis = 'pertandingan' AND skor_kita IS NOT NULL AND skor_lawan IS NOT NULL
+     ORDER BY tanggal DESC, jam DESC LIMIT 1`,
+  );
 }
 
-export function getRekapTanding(): RekapTanding {
-  const db = getDb();
-  const row = db
-    .prepare(
-      `SELECT
-        COUNT(*) AS main,
-        COALESCE(SUM(CASE WHEN skor_kita > skor_lawan THEN 1 ELSE 0 END), 0) AS menang,
-        COALESCE(SUM(CASE WHEN skor_kita = skor_lawan THEN 1 ELSE 0 END), 0) AS seri,
-        COALESCE(SUM(CASE WHEN skor_kita < skor_lawan THEN 1 ELSE 0 END), 0) AS kalah,
-        COALESCE(SUM(skor_kita - skor_lawan), 0) AS selisih
-       FROM events
-       WHERE jenis = 'pertandingan' AND skor_kita IS NOT NULL AND skor_lawan IS NOT NULL`,
-    )
-    .get() as RekapTanding;
-  return row;
+export async function getRekapTanding(): Promise<RekapTanding> {
+  const row = await getAksesDb().satu<RekapTanding>(
+    `SELECT
+      COUNT(*) AS main,
+      COALESCE(SUM(CASE WHEN skor_kita > skor_lawan THEN 1 ELSE 0 END), 0) AS menang,
+      COALESCE(SUM(CASE WHEN skor_kita = skor_lawan THEN 1 ELSE 0 END), 0) AS seri,
+      COALESCE(SUM(CASE WHEN skor_kita < skor_lawan THEN 1 ELSE 0 END), 0) AS kalah,
+      COALESCE(SUM(skor_kita - skor_lawan), 0) AS selisih
+     FROM events
+     WHERE jenis = 'pertandingan' AND skor_kita IS NOT NULL AND skor_lawan IS NOT NULL`,
+  );
+  return row as RekapTanding;
 }
 
-export function getGol(eventId: number): Gol[] {
-  const db = getDb();
-  return db
-    .prepare(
-      `SELECT g.id, g.player_id, p.nama, g.menit
-       FROM goals g JOIN players p ON p.id = g.player_id
-       JOIN events e ON e.id = g.event_id AND e.jenis = 'pertandingan'
-       WHERE g.event_id = ?
-       ORDER BY COALESCE(g.menit, 999) ASC, g.id ASC`,
-    )
-    .all(eventId) as Gol[];
+export async function getGol(eventId: number): Promise<Gol[]> {
+  return getAksesDb().semua<Gol>(
+    `SELECT g.id, g.player_id, p.nama, g.menit
+     FROM goals g JOIN players p ON p.id = g.player_id
+     JOIN events e ON e.id = g.event_id AND e.jenis = 'pertandingan'
+     WHERE g.event_id = $1
+     ORDER BY COALESCE(g.menit, 999) ASC, g.id ASC`,
+    [eventId],
+  );
 }
 
-export function getKartu(eventId: number): Kartu[] {
-  const db = getDb();
-  return db
-    .prepare(
-      `SELECT c.id, c.player_id, p.nama, c.warna, c.menit
-       FROM cards c JOIN players p ON p.id = c.player_id
-       JOIN events e ON e.id = c.event_id AND e.jenis = 'pertandingan'
-       WHERE c.event_id = ?
-       ORDER BY COALESCE(c.menit, 999) ASC, c.id ASC`,
-    )
-    .all(eventId) as Kartu[];
+export async function getKartu(eventId: number): Promise<Kartu[]> {
+  return getAksesDb().semua<Kartu>(
+    `SELECT c.id, c.player_id, p.nama, c.warna, c.menit
+     FROM cards c JOIN players p ON p.id = c.player_id
+     JOIN events e ON e.id = c.event_id AND e.jenis = 'pertandingan'
+     WHERE c.event_id = $1
+     ORDER BY COALESCE(c.menit, 999) ASC, c.id ASC`,
+    [eventId],
+  );
 }
 
-export function getAbsensi(eventId: number): Record<number, StatusHadir> {
-  const db = getDb();
-  const rows = db
-    .prepare("SELECT player_id, status FROM attendance WHERE event_id = ?")
-    .all(eventId) as { player_id: number; status: StatusHadir }[];
+export async function getAbsensi(eventId: number): Promise<Record<number, StatusHadir>> {
+  const rows = await getAksesDb().semua<{ player_id: number; status: StatusHadir }>(
+    "SELECT player_id, status FROM attendance WHERE event_id = $1",
+    [eventId],
+  );
   const hasil: Record<number, StatusHadir> = {};
   for (const r of rows) hasil[r.player_id] = r.status;
   return hasil;
 }
 
-export function getRekapKehadiran(): RekapKehadiran {
-  const db = getDb();
-  const row = db
-    .prepare(
-      `SELECT
-        COUNT(DISTINCT event_id) AS sesi,
-        COUNT(*) AS total,
-        COALESCE(SUM(CASE WHEN status = 'hadir' THEN 1 ELSE 0 END), 0) AS hadir,
-        COALESCE(SUM(CASE WHEN status = 'izin' THEN 1 ELSE 0 END), 0) AS izin,
-        COALESCE(SUM(CASE WHEN status = 'sakit' THEN 1 ELSE 0 END), 0) AS sakit,
-        COALESCE(SUM(CASE WHEN status = 'tanpa_kabar' THEN 1 ELSE 0 END), 0) AS tanpaKabar
-       FROM attendance`,
-    )
-    .get() as RekapKehadiran;
-  return row;
+export async function getRekapKehadiran(): Promise<RekapKehadiran> {
+  const row = await getAksesDb().satu<RekapKehadiran>(
+    `SELECT
+      COUNT(DISTINCT event_id) AS sesi,
+      COUNT(*) AS total,
+      COALESCE(SUM(CASE WHEN status = 'hadir' THEN 1 ELSE 0 END), 0) AS hadir,
+      COALESCE(SUM(CASE WHEN status = 'izin' THEN 1 ELSE 0 END), 0) AS izin,
+      COALESCE(SUM(CASE WHEN status = 'sakit' THEN 1 ELSE 0 END), 0) AS sakit,
+      COALESCE(SUM(CASE WHEN status = 'tanpa_kabar' THEN 1 ELSE 0 END), 0) AS tanpaKabar
+     FROM attendance`,
+  );
+  return row as RekapKehadiran;
 }
 
-export function getKabar(batas = 50): Kabar[] {
-  const db = getDb();
-  return db
-    .prepare("SELECT * FROM news ORDER BY tanggal DESC, id DESC LIMIT ?")
-    .all(batas) as Kabar[];
+export async function getKabar(batas = 50): Promise<Kabar[]> {
+  return getAksesDb().semua<Kabar>("SELECT * FROM news ORDER BY tanggal DESC, id DESC LIMIT $1", [batas]);
 }
 
-export function getJumlahKabar(): number {
-  const db = getDb();
-  return (db.prepare("SELECT COUNT(*) AS c FROM news").get() as { c: number }).c;
+export async function getJumlahKabar(): Promise<number> {
+  const row = await getAksesDb().satu<{ c: number }>("SELECT COUNT(*) AS c FROM news");
+  return row?.c ?? 0;
 }
 
-export function getGaleri(): Foto[] {
-  const db = getDb();
-  return db.prepare("SELECT * FROM gallery ORDER BY id DESC").all() as Foto[];
+export async function getGaleri(): Promise<Foto[]> {
+  return getAksesDb().semua<Foto>("SELECT * FROM gallery ORDER BY id DESC");
 }
 
-export function getTagFoto(galleryId: number): { player_id: number; nama: string }[] {
-  const db = getDb();
-  return db
-    .prepare(
-      `SELECT t.player_id, p.nama FROM gallery_tags t JOIN players p ON p.id = t.player_id WHERE t.gallery_id = ? ORDER BY p.nama`,
-    )
-    .all(galleryId) as { player_id: number; nama: string }[];
+export async function getTagFoto(galleryId: number): Promise<{ player_id: number; nama: string }[]> {
+  return getAksesDb().semua<{ player_id: number; nama: string }>(
+    `SELECT t.player_id, p.nama FROM gallery_tags t JOIN players p ON p.id = t.player_id WHERE t.gallery_id = $1 ORDER BY p.nama`,
+    [galleryId],
+  );
 }
 
-export function getKlasemen(): BarisKlasemen[] {
-  const db = getDb();
-  return db
-    .prepare(
-      `SELECT * FROM standings
-       ORDER BY (menang * 3 + seri) DESC, (gol_masuk - gol_bobol) DESC, gol_masuk DESC, tim ASC`,
-    )
-    .all() as BarisKlasemen[];
+export async function getKlasemen(): Promise<BarisKlasemen[]> {
+  return getAksesDb().semua<BarisKlasemen>(
+    `SELECT * FROM standings
+     ORDER BY (menang * 3 + seri) DESC, (gol_masuk - gol_bobol) DESC, gol_masuk DESC, tim ASC`,
+  );
 }
 
-export function getSatuKlasemen(id: number): BarisKlasemen | undefined {
-  const db = getDb();
-  return db.prepare("SELECT * FROM standings WHERE id = ?").get(id) as BarisKlasemen | undefined;
+export async function getSatuKlasemen(id: number): Promise<BarisKlasemen | undefined> {
+  return getAksesDb().satu<BarisKlasemen>("SELECT * FROM standings WHERE id = $1", [id]);
 }
 
-export function getStatistikPemain(): StatistikPemain[] {
-  const db = getDb();
-  return db
-    .prepare(
-      `SELECT p.id, p.nama, p.nomor, p.posisi,
-        (SELECT COUNT(*) FROM goals g JOIN events e ON e.id = g.event_id
-          WHERE g.player_id = p.id AND e.jenis = 'pertandingan') AS gol,
-        (SELECT COUNT(*) FROM cards c JOIN events e ON e.id = c.event_id
-          WHERE c.player_id = p.id AND e.jenis = 'pertandingan' AND c.warna = 'kuning') AS kuning,
-        (SELECT COUNT(*) FROM cards c JOIN events e ON e.id = c.event_id
-          WHERE c.player_id = p.id AND e.jenis = 'pertandingan' AND c.warna = 'merah') AS merah,
-        (SELECT COUNT(*) FROM attendance a WHERE a.player_id = p.id AND a.status = 'hadir') AS hadir,
-        (SELECT COUNT(*) FROM attendance a WHERE a.player_id = p.id) AS tercatat
-       FROM players p
-       ORDER BY gol DESC, nama ASC`,
-    )
-    .all() as StatistikPemain[];
+export async function getStatistikPemain(): Promise<StatistikPemain[]> {
+  return getAksesDb().semua<StatistikPemain>(
+    `SELECT p.id, p.nama, p.nomor, p.posisi,
+      (SELECT COUNT(*) FROM goals g JOIN events e ON e.id = g.event_id
+        WHERE g.player_id = p.id AND e.jenis = 'pertandingan') AS gol,
+      (SELECT COUNT(*) FROM cards c JOIN events e ON e.id = c.event_id
+        WHERE c.player_id = p.id AND e.jenis = 'pertandingan' AND c.warna = 'kuning') AS kuning,
+      (SELECT COUNT(*) FROM cards c JOIN events e ON e.id = c.event_id
+        WHERE c.player_id = p.id AND e.jenis = 'pertandingan' AND c.warna = 'merah') AS merah,
+      (SELECT COUNT(*) FROM attendance a WHERE a.player_id = p.id AND a.status = 'hadir') AS hadir,
+      (SELECT COUNT(*) FROM attendance a WHERE a.player_id = p.id) AS tercatat
+     FROM players p
+     ORDER BY gol DESC, nama ASC`,
+  );
 }
 
-export function simpanKlub(data: Klub): void {
-  const db = getDb();
+export async function simpanKlub(data: Klub): Promise<void> {
   // Upsert: database lama bisa belum punya baris club id=1.
-  db.prepare(
-    `INSERT INTO club (id, nama, pelatih, kota) VALUES (1, ?, ?, ?)
-     ON CONFLICT(id) DO UPDATE SET nama = excluded.nama,
-       pelatih = excluded.pelatih, kota = excluded.kota`,
-  ).run(data.nama, data.pelatih, data.kota);
+  await getAksesDb().jalankan(
+    `INSERT INTO club (id, nama, pelatih, kota) VALUES (1, $1, $2, $3)
+     ON CONFLICT (id) DO UPDATE SET nama = excluded.nama,
+       pelatih = excluded.pelatih, kota = excluded.kota
+     RETURNING id`,
+    [data.nama, data.pelatih, data.kota],
+  );
 }
 
-export function getRekapPerPemain(): RekapPemain[] {
-  const db = getDb();
-  return db
-    .prepare(
-      `SELECT p.id, p.nama, p.nomor, p.posisi,
-        COALESCE(SUM(CASE WHEN a.status = 'hadir' THEN 1 ELSE 0 END), 0) AS hadir,
-        COUNT(a.status) AS tercatat
-       FROM players p
-       LEFT JOIN attendance a ON a.player_id = p.id
-       GROUP BY p.id
-       ORDER BY p.nomor ASC`,
-    )
-    .all() as RekapPemain[];
+export async function getRekapPerPemain(): Promise<RekapPemain[]> {
+  return getAksesDb().semua<RekapPemain>(
+    `SELECT p.id, p.nama, p.nomor, p.posisi,
+      COALESCE(SUM(CASE WHEN a.status = 'hadir' THEN 1 ELSE 0 END), 0) AS hadir,
+      COUNT(a.status) AS tercatat
+     FROM players p
+     LEFT JOIN attendance a ON a.player_id = p.id
+     GROUP BY p.id
+     ORDER BY p.nomor ASC`,
+  );
 }
-

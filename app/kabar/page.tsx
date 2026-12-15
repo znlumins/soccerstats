@@ -17,8 +17,8 @@ export default async function HalamanKabar({
   searchParams: Promise<{ pesan?: string; galat?: string }>;
 }) {
   const { pesan, galat } = await searchParams;
-  const daftar = getKabar();
-  const klub = getKlub();
+  const daftar = await getKabar();
+  const klub = await getKlub();
 
   return (
     <div className="space-y-4">

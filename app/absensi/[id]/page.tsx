@@ -36,11 +36,11 @@ export default async function HalamanIsiAbsensi({
   const { id } = await params;
   const { pesan, galat } = await searchParams;
   const sesiId = Number(id);
-  const sesi = Number.isFinite(sesiId) ? getSatuSesi(sesiId) : undefined;
+  const sesi = Number.isFinite(sesiId) ? await getSatuSesi(sesiId) : undefined;
   if (!sesi) notFound();
 
-  const pemain = getPemain();
-  const tercatat = getAbsensi(sesi.id);
+  const pemain = await getPemain();
+  const tercatat = await getAbsensi(sesi.id);
   const jumlah = {} as Record<StatusHadir, number>;
   for (const status of DAFTAR_STATUS) {
     jumlah[status] = Object.values(tercatat).filter((s) => s === status).length;

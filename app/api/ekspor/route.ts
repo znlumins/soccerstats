@@ -10,7 +10,7 @@ function sel(nilai: string | number): string {
 
 /** Unduh rekap statistik dan kehadiran pemain sebagai CSV. */
 export async function GET() {
-  const baris = getStatistikPemain();
+  const baris = await getStatistikPemain();
   const isi = [
     ["Nama", "Nomor", "Posisi", "Gol", "Kartu kuning", "Kartu merah", "Hadir", "Sesi tercatat", "Persen hadir"],
     ...baris.map((p) => [

@@ -15,11 +15,11 @@ export default async function HalamanPertandingan({
   searchParams: Promise<{ pesan?: string; galat?: string; musim?: string }>;
 }) {
   const { pesan, galat, musim } = await searchParams;
-  const klub = getKlub();
-  const semua = getPertandingan();
-  const daftarMusim = getDaftarMusim();
+  const klub = await getKlub();
+  const semua = await getPertandingan();
+  const daftarMusim = await getDaftarMusim();
   const tanding = musim ? semua.filter((t) => (t.musim || "") === musim) : semua;
-  const rekap = getRekapTanding();
+  const rekap = await getRekapTanding();
 
   return (
     <div className="space-y-4">
