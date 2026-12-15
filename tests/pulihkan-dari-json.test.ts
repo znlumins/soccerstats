@@ -91,14 +91,17 @@ after(async () => {
 });
 
 /** Jalankan skrip pemulihan sebagai proses terpisah, seperti pemakaian nyata. */
-async function jalankanSkrip(envTambahan: Record<string, string> = {}) {
+async function jalankanSkrip(
+  envTambahan: Record<string, string> = {},
+  berkasCadangan = berkas,
+) {
   const env: NodeJS.ProcessEnv = { ...process.env, DATABASE_URL: urlSkema(), ...envTambahan };
   if (!("TIMPA" in envTambahan)) delete env.TIMPA;
 
   try {
     const hasil = await jalankan(
       process.execPath,
-      ["--experimental-strip-types", "scripts/pulihkan-dari-json.ts", berkas],
+      ["--experimental-strip-types", "scripts/pulihkan-dari-json.ts", berkasCadangan],
       { cwd: process.cwd(), env },
     );
     return { kode: 0, keluaran: hasil.stdout + hasil.stderr };
@@ -144,4 +147,27 @@ test("TIMPA=1 menimpa isi tabel", { skip: lewati }, async () => {
 
   const h = await pool!.query(`SELECT COUNT(*)::int AS c FROM ${SKEMA}.players`);
   assert.equal(h.rows[0].c, CADANGAN.players.length);
+});
+
+test("memberi peringatan bila satu tabel tidak ada di cadangan", { skip: lewati }, async () => {
+  const sebagian = { ...CADANGAN };
+  delete sebagian.standings;
+
+  const berkasSebagian = path.join(os.tmpdir(), `cadangan-uji-sebagian-${process.pid}.json`);
+  fs.writeFileSync(
+    berkasSebagian,
+    JSON.stringify({ dibuat: new Date().toISOString(), dialek: "postgres", tabel: sebagian }, null, 2),
+  );
+
+  try {
+    const hasil = await jalankanSkrip({ TIMPA: "1" }, berkasSebagian);
+    assert.equal(hasil.kode, 0, hasil.keluaran);
+    assert.match(hasil.keluaran, /Peringatan: tabel ini tidak ada di berkas cadangan.*standings/);
+    assert.match(hasil.keluaran, /LEWAT standings: cadangan=0 postgres=0/);
+
+    const h = await pool!.query(`SELECT COUNT(*)::int AS c FROM ${SKEMA}.standings`);
+    assert.equal(h.rows[0].c, 0, "tabel yang tidak ada di cadangan harus kosong");
+  } finally {
+    fs.rmSync(berkasSebagian, { force: true });
+  }
 });

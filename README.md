@@ -161,6 +161,17 @@ Origin bawaan yang diizinkan: `localhost:3000`, `127.0.0.1:3000`, dan `*.freebuf
 - Skrip pemulihan berhenti bila tabel tujuan sudah berisi. Isi `TIMPA=1` kalau memang mau menimpa.
 - Foto tidak ikut dalam berkas cadangan, karena foto disimpan di folder `data/galeri/`. Salin folder itu terpisah.
 
+## Tes
+
+- `npm test` menjalankan semua tes. Tes SQLite jalan tanpa persiapan.
+- Tes Postgres dilewati bila `TEST_DATABASE_URL` kosong. Isi dengan database uji, lalu jalankan ulang:
+
+```bash
+TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5432/soccerstats_test npm test
+```
+
+- Nama database uji harus memuat `test`. Tes mengosongkan skema `public` di database itu, jadi jangan arahkan ke database asli.
+
 ## Catatan
 
 - Folder `data/`, `node_modules/`, `.next/`, `*.tsbuildinfo`, dan `next-env.d.ts` tidak masuk git.
