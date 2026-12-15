@@ -157,6 +157,8 @@ Origin bawaan yang diizinkan: `localhost:3000`, `127.0.0.1:3000`, dan `*.freebuf
 
 - Unduh cadangan dari halaman **Info Klub** atau `GET /api/cadangan`.
 - Untuk memulihkan: hentikan server, ganti `data/klub.db` dengan berkas cadangan (hapus juga `klub.db-wal` dan `klub.db-shm`), lalu jalankan lagi.
+- Mode Postgres: cadangan berupa JSON. Pulihkan ke database kosong dengan `DATABASE_URL=postgresql://... node --experimental-strip-types scripts/pulihkan-dari-json.ts cadangan.json`. Skrip membuat skema, menyalin semua baris dengan id lama, lalu membandingkan jumlah baris tiap tabel.
+- Skrip pemulihan berhenti bila tabel tujuan sudah berisi. Isi `TIMPA=1` kalau memang mau menimpa.
 - Foto tidak ikut dalam berkas cadangan, karena foto disimpan di folder `data/galeri/`. Salin folder itu terpisah.
 
 ## Catatan
