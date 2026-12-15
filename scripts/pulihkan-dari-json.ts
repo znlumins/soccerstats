@@ -12,25 +12,10 @@
  */
 import fs from "node:fs";
 import { aksesPostgres } from "../lib/akses-db-postgres.ts";
-import { SKEMA_POSTGRES } from "../lib/skema-postgres.ts";
+import { SKEMA_POSTGRES, TABEL_POSTGRES } from "../lib/skema-postgres.ts";
 
 type Baris = Record<string, string | number | null>;
 type Cadangan = { dibuat?: string; dialek?: string; tabel?: Record<string, Baris[]> };
-
-// Urutan penting: tabel induk lebih dulu supaya foreign key terpenuhi.
-const TABEL: { nama: string; identity?: string }[] = [
-  { nama: "club" },
-  { nama: "players", identity: "id" },
-  { nama: "events", identity: "id" },
-  { nama: "attendance" },
-  { nama: "goals", identity: "id" },
-  { nama: "cards", identity: "id" },
-  { nama: "news", identity: "id" },
-  { nama: "gallery", identity: "id" },
-  { nama: "gallery_tags" },
-  { nama: "meta" },
-  { nama: "standings", identity: "id" },
-];
 
 /** Penanda parameter Postgres: 1 menjadi $1. */
 function penanda(n: number): string {
@@ -77,7 +62,7 @@ async function utama() {
       throw new Error(`Isi tabel "${nama}" di berkas cadangan bukan daftar baris.`);
     }
   }
-  const hilang = TABEL.filter((t) => !(t.nama in tabelCadangan)).map((t) => t.nama);
+  const hilang = TABEL_POSTGRES.filter((t) => !(t.nama in tabelCadangan)).map((t) => t.nama);
   if (hilang.length > 0) {
     console.warn(
       `Peringatan: tabel ini tidak ada di berkas cadangan, jadi dibiarkan kosong: ${hilang.join(", ")}`,
@@ -91,7 +76,7 @@ async function utama() {
   await pg.eksekusi(SKEMA_POSTGRES);
 
   const sudahIsi: string[] = [];
-  for (const t of TABEL) {
+  for (const t of TABEL_POSTGRES) {
     const hasil = await pg.satu<{ c: number }>(`SELECT COUNT(*) AS c FROM ${t.nama}`);
     if ((hasil?.c ?? 0) > 0) sudahIsi.push(t.nama);
   }
@@ -102,13 +87,13 @@ async function utama() {
     );
   }
 
-  const daftarTabel = TABEL.map((t) => t.nama).join(", ");
+  const daftarTabel = TABEL_POSTGRES.map((t) => t.nama).join(", ");
   await pg.eksekusi(`TRUNCATE ${daftarTabel} RESTART IDENTITY CASCADE`);
 
   const jumlah: Record<string, { cadangan: number; tujuan: number; ada: boolean }> = {};
 
   await pg.transaksi(async (tx) => {
-    for (const t of TABEL) {
+    for (const t of TABEL_POSTGRES) {
       const baris = tabelCadangan[t.nama] ?? [];
       const kolom = kolomBaris(baris);
 
@@ -136,7 +121,7 @@ async function utama() {
     }
   });
 
-  for (const t of TABEL) {
+  for (const t of TABEL_POSTGRES) {
     const hasil = await pg.satu<{ c: number }>(`SELECT COUNT(*) AS c FROM ${t.nama}`);
     jumlah[t.nama].tujuan = hasil?.c ?? 0;
   }

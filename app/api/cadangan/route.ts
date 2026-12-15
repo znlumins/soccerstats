@@ -4,29 +4,16 @@ import path from "node:path";
 import { getAksesDb } from "@/lib/akses-db";
 import { getDb } from "@/lib/db";
 import { hariIni } from "@/lib/format";
+import { TABEL_POSTGRES } from "@/lib/skema-postgres";
 
 export const dynamic = "force-dynamic";
-
-const TABEL = [
-  "club",
-  "players",
-  "events",
-  "attendance",
-  "goals",
-  "cards",
-  "news",
-  "gallery",
-  "gallery_tags",
-  "meta",
-  "standings",
-];
 
 /** Postgres: unduh salinan semua tabel sebagai JSON. */
 async function cadanganPostgres(): Promise<Response> {
   const db = getAksesDb();
   const tabel: Record<string, unknown[]> = {};
-  for (const nama of TABEL) {
-    tabel[nama] = await db.semua(`SELECT * FROM ${nama}`);
+  for (const t of TABEL_POSTGRES) {
+    tabel[t.nama] = await db.semua(`SELECT * FROM ${t.nama}`);
   }
 
   const isi = JSON.stringify(

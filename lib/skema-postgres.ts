@@ -93,6 +93,41 @@ CREATE TABLE IF NOT EXISTS standings (
 );
 `;
 
+/**
+ * Daftar tabel Postgres, urut dari induk ke anak supaya foreign key terpenuhi.
+ *
+ * Satu sumber untuk route cadangan, skrip salin, dan skrip pemulihan, jadi
+ * urutan tabel tidak bisa berbeda antar pemakai.
+ */
+export type TabelPostgres = {
+  nama: string;
+  kolom: string[];
+  /** Kolom id yang memakai identity, perlu setval setelah salin. */
+  identity?: string;
+};
+
+export const TABEL_POSTGRES: TabelPostgres[] = [
+  { nama: "club", kolom: ["id", "nama", "pelatih", "kota"] },
+  { nama: "players", kolom: ["id", "nama", "nomor", "posisi", "tanggal_lahir", "telepon", "catatan"], identity: "id" },
+  {
+    nama: "events",
+    kolom: ["id", "jenis", "tanggal", "jam", "lokasi", "lawan", "catatan", "musim", "skor_kita", "skor_lawan"],
+    identity: "id",
+  },
+  { nama: "attendance", kolom: ["event_id", "player_id", "status"] },
+  { nama: "goals", kolom: ["id", "event_id", "player_id", "menit"], identity: "id" },
+  { nama: "cards", kolom: ["id", "event_id", "player_id", "warna", "menit"], identity: "id" },
+  { nama: "news", kolom: ["id", "judul", "isi", "tanggal"], identity: "id" },
+  { nama: "gallery", kolom: ["id", "judul", "berkas", "tanggal"], identity: "id" },
+  { nama: "gallery_tags", kolom: ["gallery_id", "player_id"] },
+  { nama: "meta", kolom: ["kunci", "nilai"] },
+  {
+    nama: "standings",
+    kolom: ["id", "tim", "jumlah_main", "menang", "seri", "kalah", "gol_masuk", "gol_bobol"],
+    identity: "id",
+  },
+];
+
 async function idBaru(db: AksesDb, sql: string, params: (string | number | null)[]): Promise<number> {
   const hasil = await db.jalankan(sql, params);
   return hasil.id ?? 0;

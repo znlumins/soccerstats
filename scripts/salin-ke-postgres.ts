@@ -11,37 +11,7 @@
 import Database from "better-sqlite3";
 import path from "node:path";
 import { aksesPostgres } from "../lib/akses-db-postgres.ts";
-import { SKEMA_POSTGRES } from "../lib/skema-postgres.ts";
-
-type Tabel = {
-  nama: string;
-  kolom: string[];
-  /** Kolom id yang memakai identity di Postgres, perlu setval setelah salin. */
-  identity?: string;
-};
-
-// Urutan penting: tabel induk lebih dulu supaya foreign key terpenuhi.
-const TABEL: Tabel[] = [
-  { nama: "club", kolom: ["id", "nama", "pelatih", "kota"] },
-  { nama: "players", kolom: ["id", "nama", "nomor", "posisi", "tanggal_lahir", "telepon", "catatan"], identity: "id" },
-  {
-    nama: "events",
-    kolom: ["id", "jenis", "tanggal", "jam", "lokasi", "lawan", "catatan", "musim", "skor_kita", "skor_lawan"],
-    identity: "id",
-  },
-  { nama: "attendance", kolom: ["event_id", "player_id", "status"] },
-  { nama: "goals", kolom: ["id", "event_id", "player_id", "menit"], identity: "id" },
-  { nama: "cards", kolom: ["id", "event_id", "player_id", "warna", "menit"], identity: "id" },
-  { nama: "news", kolom: ["id", "judul", "isi", "tanggal"], identity: "id" },
-  { nama: "gallery", kolom: ["id", "judul", "berkas", "tanggal"], identity: "id" },
-  { nama: "gallery_tags", kolom: ["gallery_id", "player_id"] },
-  { nama: "meta", kolom: ["kunci", "nilai"] },
-  {
-    nama: "standings",
-    kolom: ["id", "tim", "jumlah_main", "menang", "seri", "kalah", "gol_masuk", "gol_bobol"],
-    identity: "id",
-  },
-];
+import { SKEMA_POSTGRES, TABEL_POSTGRES } from "../lib/skema-postgres.ts";
 
 /** Penanda parameter Postgres: 1 menjadi $1. */
 function penanda(n: number): string {
@@ -70,13 +40,13 @@ async function utama() {
   console.log(`Tujuan: ${namaDb}`);
 
   await pg.eksekusi(SKEMA_POSTGRES);
-  const daftarTabel = TABEL.map((t) => t.nama).join(", ");
+  const daftarTabel = TABEL_POSTGRES.map((t) => t.nama).join(", ");
   await pg.eksekusi(`TRUNCATE ${daftarTabel} RESTART IDENTITY CASCADE`);
 
   const jumlah: Record<string, { sumber: number; tujuan: number }> = {};
 
   await pg.transaksi(async (tx) => {
-    for (const t of TABEL) {
+    for (const t of TABEL_POSTGRES) {
       const baris = sqlite.prepare(`SELECT ${t.kolom.join(", ")} FROM ${t.nama}`).all() as Record<
         string,
         string | number | null
@@ -105,7 +75,7 @@ async function utama() {
     }
   });
 
-  for (const t of TABEL) {
+  for (const t of TABEL_POSTGRES) {
     const hasil = await pg.satu<{ c: number }>(`SELECT COUNT(*) AS c FROM ${t.nama}`);
     jumlah[t.nama].tujuan = hasil?.c ?? 0;
   }
